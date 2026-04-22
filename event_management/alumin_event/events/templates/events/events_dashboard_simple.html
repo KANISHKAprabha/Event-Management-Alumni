@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Events Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0 text-dark fw-bold">
+                <i class="bi bi-calendar-event me-2"></i>Events Dashboard
+            </h1>
+            <p class="text-muted mb-0">Manage all your events from one place</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">{{ total_events }}</h3>
+                    <p class="text-muted mb-0">Total Events</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">{{ active_events }}</h3>
+                    <p class="text-muted mb-0">Active Events</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">{{ total_registrations }}</h3>
+                    <p class="text-muted mb-0">Total Registrations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">₹{{ total_revenue|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Events List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">All Events</h5>
+                </div>
+                <div class="card-body">
+                    {% if events %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in events %}
+                                    <tr>
+                                        <td>{{ event.name }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if event.status == 'draft' %}secondary{% elif event.status == 'published' %}primary{% elif event.status == 'active' %}success{% elif event.status == 'completed' %}info{% elif event.status == 'hidden' %}warning{% else %}secondary{% endif %}">
+                                                {{ event.get_status_display|default:event.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if event.date %}
+                                                {{ event.date|date:"M d, Y" }}
+                                            {% else %}
+                                                TBD
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'event_detail' event.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'event_update' event.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mb-0">No events found</p>
+                            <a href="{% url 'event_create' %}" class="btn btn-primary mt-3">Create Your First Event</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

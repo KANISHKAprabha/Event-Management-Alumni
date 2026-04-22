@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>New Registration Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #0d6efd;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+        .info-box {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #0d6efd;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #6c757d;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 New Registration</h1>
+        <p>Alumni Event Portal</p>
+    </div>
+    
+    <div class="content">
+        <h2>New Registration Details</h2>
+        
+        <div class="info-box">
+            <h3>Event Information</h3>
+            <p><strong>Event:</strong> {{ event.name }}</p>
+            <p><strong>Type:</strong> {{ event.get_event_type_display }}</p>
+            {% if event.date %}
+                <p><strong>Date:</strong> {{ event.date|date:"F d, Y g:i A" }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="info-box">
+            <h3>Form Information</h3>
+            <p><strong>Form:</strong> {{ form.name }}</p>
+            <p><strong>Type:</strong> {{ form.get_form_type_display }}</p>
+            {% if form.requires_payment %}
+                <p><strong>Payment Required:</strong> ₹{{ form.payment_amount }}</p>
+            {% else %}
+                <p><strong>Payment Required:</strong> Free</p>
+            {% endif %}
+        </div>
+        
+        <div class="info-box">
+            <h3>User Information</h3>
+            <p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+        </div>
+        
+        <p>This is an automated notification from the Alumni Event Portal system.</p>
+    </div>
+    
+    <div class="footer">
+        <p>Kumaraguru Institutions - Alumni Event Portal</p>
+        <p>This email was sent automatically. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>
+

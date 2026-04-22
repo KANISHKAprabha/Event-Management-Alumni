@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{% block title %}Alumni Event Management{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+ 
+  <style>
+    /* --- 1. General Styling & Typography --- */
+   /* In your main <style> block in base.html */
+
+/* 1. Update the main body font */
+body {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 400; /* Regular weight for body text */
+    color: #495057; /* A soft, dark grey for better readability */
+    /* ... other body styles ... */
+}
+
+/* 2. Add this new rule for headings to make them light and airy */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 300; /* Use the light weight for all headings */
+    color: #212529; /* A darker color for headings for contrast */
+}
+
+    /* --- 2. Global Transitions for a smooth feel --- */
+    .btn, .nav-link, .card, .social-links a, .form-control {
+      transition: all 0.3s ease-in-out;
+    }
+
+    /* --- 3. Navbar Enhancements --- */
+    .navbar {
+      border-bottom: 1px solid #e9ecef;
+      background-color: #ffffff !important;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+    .nav-link:hover, .navbar-brand:hover {
+      color: #0d6efd !important;
+    }
+    .navbar .btn-outline-dark:hover {
+      background-color: #343a40;
+      color: #fff;
+    }
+
+    /* --- 4. Content Card Styling --- */
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.07);
+        background-color: #ffffff;
+    }
+
+    /* --- 5. Professional Form Styling --- */
+    /* This will style any forms rendered by Django's {{ form.as_p }} */
+    .form-container {
+        padding: 2.5rem;
+    }
+    .form-container h1, .form-container h2 {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 2rem;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #ced4da;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    .form-text {
+        font-size: 0.875em;
+        color: #6c757d;
+    }
+    .btn-primary {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+    }
+
+    /* --- 6. Footer Styling --- */
+    footer {
+      background-color: #b5dde8 !important; /* Retaining your specified color */
+      color: #343a40 !important;
+    }
+    .social-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      color: #343a40 !important;
+    }
+    .social-links a:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+      background-color: #ffffff;
+      color: #0d6efd !important;
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+  {% block extra_head %}
+    {{ form.media }}
+     <link href="/static/ckeditor/ckeditor/config.js?t=M49E" rel="stylesheet" type="text/css">
+  {% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <nav class="navbar navbar-expand-lg navbar-light fixed-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-dark" href="{% url 'event_overview' %}">
+      <img src="https://campus.kumaraguru.in/static/bootstrap/img/KILogo.jpeg" height="60" class="me-2">
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <ul class="navbar-nav align-items-center">
+        <li class="nav-item">
+          <a class="nav-link text-dark" href="{% url 'event_overview' %}">
+            <i class="bi bi-calendar-event me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-dark" href="#about">
+            <i class="bi bi-info-circle me-1"></i>About
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-dark" href="#events">
+            <i class="bi bi-calendar3 me-1"></i>Events
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <span class="nav-link text-dark mx-2">Hi, {{ user.username }}</span>
+        </li>
+        <li class="nav-item">
+          <a class="btn btn-outline-dark ms-2" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </a>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="btn btn-outline-dark me-2" href="{% url 'login' %}">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% block hero_full_width %}{% endblock %}
+  <main class="flex-grow-1 container my-5">
+    
+    <div class="card form-container">
+      {% block content %}
+      <!-- Messages Display -->
+      {% if messages %}
+      <div class="container-fluid py-2">
+          <div class="row">
+              <div class="col-12">
+                  {% for message in messages %}
+                  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                  {% endfor %}
+              </div>
+          </div>
+      </div>
+      {% endif %}
+      
+      <h2 class="text-center">Page Content</h2>
+      <p class="text-center text-muted">This is where your main content, like a form or event details, will be displayed.</p>
+
+      {% endblock %}
+    </div>
+
+  </main>
+
+<footer class="bg-light text-center text-lg-start text-muted mt-auto pt-4">
+  <section class="">
+    <div class="container text-center text-md-start mt-5">
+      <div class="row mt-3">
+        
+        <div class="col-md-4 col-lg-4 col-xl-3 mx-auto mb-4">
+          <h6 class="text-uppercase fw-bold mb-4">
+            <i class="bi bi-gem me-3"></i>Alumni Events
+          </h6>
+          <p>
+            Connecting alumni from Kumaraguru Institutions. Join us for exclusive events and networking opportunities across the globe.
+          </p>
+        </div>
+        
+        
+        
+        <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
+          <h6 class="text-uppercase fw-bold mb-4">Contact</h6>
+          <p><i class="bi bi-geo-alt-fill me-3"></i>KCT Alumni Relations, Kumaraguru College of Technology, Saravanampatty, Coimbatore, Tamil Nadu - 641049.</p>
+          <p><i class="bi bi-envelope-fill me-3"></i>alumni@kct.ac.in</p>
+          <p><i class="bi bi-telephone-fill me-3"></i>+91 73958 20526</p>
+
+          <div class="mt-4">
+            <a href="https://www.facebook.com/ki.alumni/" target="_blank" class="me-4 text-reset">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <!-- <a href="https://twitter.com/yourhandle" target="_blank" class="me-4 text-reset">
+              <i class="bi bi-twitter-x"></i>
+            </a> -->
+            <a href="https://www.linkedin.com/in/kumaraguru-alumni-relations-ab62bb91/" target="_blank" class="me-4 text-reset">
+              <i class="fab fa-linkedin-in"></i>
+            </a>
+            <a href="https://www.instagram.com/kumaraguru_alumni?igsh=MTI5bjE1NzI2dWsxcA%3D%3D&utm_source=qr" target="_blank" class="me-4 text-reset">
+              <i class="fab fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        
+      </div>
+      </div>
+  </section>
+  <div class="text-center p-4" style="background-color: rgba(0, 0, 0, 0.05);">
+    © 2025 Alumni Event Management
+  </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+ {% block extra_js %}
+   {# Add the CKEditor script here #}
+   <script src="/static/ckeditor/ckeditor/ckeditor.js"></script>
+   
+   {# Auto-dismiss messages after 5 seconds #}
+   <script>
+   document.addEventListener('DOMContentLoaded', function() {
+       // Auto-dismiss alert messages after 5 seconds
+       const alerts = document.querySelectorAll('.alert');
+       alerts.forEach(function(alert) {
+           setTimeout(function() {
+               const bsAlert = new bootstrap.Alert(alert);
+               bsAlert.close();
+           }, 5000);
+       });
+   });
+   </script>
+ {% endblock %}
+</body>
+</html>

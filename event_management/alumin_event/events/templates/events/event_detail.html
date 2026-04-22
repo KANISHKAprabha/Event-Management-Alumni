@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.name }} - Event Details{% endblock %}
+
+{% block extra_head %}
+<style>
+.event-about-content {
+    font-family: 'Montserrat', Arial, sans-serif;
+    line-height: 1.6;
+    color: #374151;
+}
+
+.event-about-content h1,
+.event-about-content h2,
+.event-about-content h3,
+.event-about-content h4,
+.event-about-content h5,
+.event-about-content h6 {
+    color: #1C3263;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.event-about-content p {
+    margin-bottom: 1rem;
+}
+
+.event-about-content ul,
+.event-about-content ol {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.event-about-content li {
+    margin-bottom: 0.25rem;
+}
+
+.event-about-content strong {
+    font-weight: 600;
+    color: #1C3263;
+}
+
+.event-about-content a {
+    color: #1C3263;
+    text-decoration: none;
+}
+
+.event-about-content a:hover {
+    text-decoration: underline;
+}
+
+.event-about-content blockquote {
+    border-left: 4px solid #1C3263;
+    padding-left: 1rem;
+    margin: 1rem 0;
+    font-style: italic;
+    color: #6b7280;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Event Header -->
+<div class="card p-4 shadow-sm mb-4">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h1 class="mb-2">{{ event.name }}</h1>
+      <p class="text-muted">
+        📅 {{ event.date|date:"F j, Y" }} | 🕒 {{ event.time|time:"g:i A" }} | 🎯 {{ event.location_type }}
+      </p>
+      <span class="badge bg-{% if event.status == 'draft' %}secondary{% elif event.status == 'published' %}primary{% elif event.status == 'active' %}success{% elif event.status == 'completed' %}info{% elif event.status == 'hidden' %}warning{% endif %} fs-6">
+        {{ event.get_status_display }}
+      </span>
+    </div>
+    <div>
+      {% if request.user.is_authenticated and not request.user.is_staff %}
+        <a href="{% url 'event_overview' %}" class="btn btn-outline-secondary btn-sm">← Back to Overview</a>
+      {% else %}
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">← Back to List</a>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- Event About Section -->
+  {% if event.about %}
+  <div class="mt-4">
+    <h3 class="h5 text-primary mb-3">📝 About This Event</h3>
+    <div class="event-about-content">
+      {{ event.about|safe }}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Action Buttons Section -->
+{% if user.is_superuser %}
+<div class="card p-4 shadow-sm mb-4">
+  <h5 class="card-title mb-3">
+    <i class="bi bi-lightning me-2"></i>Quick Actions
+  </h5>
+  <div class="row g-2">
+    <div class="col-md-2 col-sm-4 col-6">
+      <a href="{% url 'event_update' event.id %}" class="btn btn-outline-secondary w-100">
+        <i class="bi bi-pencil me-2"></i>Edit
+      </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+      {% if event.is_active %}
+        <a href="{% url 'event_hide' event.id %}" class="btn btn-outline-warning w-100">
+          <i class="bi bi-eye-slash me-2"></i>Hide
+        </a>
+      {% else %}
+        <a href="{% url 'event_reactivate' event.id %}" class="btn btn-outline-success w-100">
+          <i class="bi bi-eye me-2"></i>Show
+        </a>
+      {% endif %}
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+      <a href="{% url 'agenda_create' event.id %}" class="btn btn-outline-info w-100">
+        <i class="bi bi-plus-circle me-2"></i>Add Agenda
+      </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+      <a href="{% url 'create_form_for_event' event.id %}" class="btn btn-outline-primary w-100">
+        <i class="bi bi-file-earmark-plus me-2"></i>Add Form
+      </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+      <a href="{% url 'event_submissions' event.id %}" class="btn btn-success w-100">
+        <i class="bi bi-file-earmark-text me-2"></i>View Submissions
+      </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+      <a href="{% url 'event_payments' event.id %}" class="btn btn-warning w-100">
+        <i class="bi bi-credit-card me-2"></i>View Payments
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Agenda Section -->
+<div class="card p-4 shadow-sm mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 text-primary mb-0">📅 Agenda</h2>
+    {% if user.is_superuser %}
+      <a href="{% url 'agenda_create' event.pk %}" class="btn btn-sm btn-primary">+ Add Agenda Item</a>
+    {% endif %}
+  </div>
+  
+  {% if agenda_items %}
+    <ul class="list-group">
+      {% for item in agenda_items %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ item.title }}</strong><br>
+          <small class="text-muted">{{ item.start_time|time:"g:i A" }} - {{ item.end_time|time:"g:i A" }}</small>
+        </div>
+        {% if user.is_superuser %}
+        <div class="d-flex gap-1">
+          <a href="{% url 'agenda_update' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <a href="{% url 'agenda_delete' item.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted fst-italic">No agenda items yet.</p>
+  {% endif %}
+</div>
+
+
+
+<!-- Dynamic Forms Section -->
+<div class="card p-4 shadow-sm mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 text-primary mb-0">📊 Forms</h2>
+    {% if user.is_superuser %}
+      <a href="{% url 'create_form_for_event' event.id %}" class="btn btn-sm btn-primary">+ Create Form</a>
+    {% endif %}
+  </div>
+
+  {% if event.form_definitions.all %}
+    <ul class="list-group">
+      {% for form in event.form_definitions.all %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <div class="me-3">
+            {% if user.is_authenticated %}
+              {% if form.payment_amount > 0 %}
+                <!-- Paid form - check if user has paid -->
+                <span class="badge bg-success fs-6">
+                  <i class="bi bi-check-circle-fill me-1"></i>Completed & Paid
+                </span>
+              {% else %}
+                <!-- Free form - check if user has submitted -->
+                <span class="badge bg-success fs-6">
+                  <i class="bi bi-check-circle-fill me-1"></i>Completed
+                </span>
+              {% endif %}
+            {% else %}
+              <span class="badge bg-secondary fs-6">
+                <i class="bi bi-question-circle-fill me-1"></i>Login Required
+              </span>
+            {% endif %}
+          </div>
+          <div>
+            <strong>{{ form.name }}</strong>
+            {% if form.payment_amount > 0 %}
+              <small class="text-muted d-block">₹{{ form.payment_amount }}</small>
+            {% else %}
+              <small class="text-muted d-block">Free</small>
+            {% endif %}
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          {% if user.is_authenticated %}
+            {% if form.payment_amount > 0 %}
+              <!-- Paid form -->
+              <a href="{% url 'fill_form' form.id %}" class="btn btn-sm btn-success">
+                <i class="bi bi-eye me-1"></i>View Submission
+              </a>
+            {% else %}
+              <!-- Free form -->
+              <a href="{% url 'fill_form' form.id %}" class="btn btn-sm btn-success">
+                <i class="bi bi-eye me-1"></i>View Submission
+              </a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'fill_form' form.id %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye me-1"></i>Preview
+            </a>
+          {% endif %}
+          {% if user.is_superuser %}
+          <a href="{% url 'update_form' form.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <a href="{% url 'delete_form' form.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted fst-italic">No forms available for this event.</p>
+  {% endif %}
+</div>
+
+<!-- Submissions Section -->
+{% if form_def and submissions %}
+<div class="card p-4 shadow-sm mb-4">
+  <h2 class="h5 text-primary mb-3">📨 Submissions for {{ form_def.name }}</h2>
+  {% if submissions %}
+    <ul class="list-group">
+      {% for submission in submissions %}
+      <li class="list-group-item">
+        <strong>{{ submission.created_at|date:"Y-m-d H:i" }}</strong> → {{ submission.data }}
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted fst-italic">No submissions yet.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

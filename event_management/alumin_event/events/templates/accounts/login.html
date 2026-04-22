@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - Alumni Event Management{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+        
+
+        <h2 class="text-center">🔐 Login</h2>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+                
+            {% for field in form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ field.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                <a href="{% url 'event_overview' %}" class="btn btn-secondary btn-lg">
+                    <i class="bi bi-arrow-left-circle me-2"></i>Back
+                </a>
+            </div>
+        </form>
+        
+        
+
+    </div>
+</div>
+
+
+{# YOUR CUSTOM STYLES ARE PRESERVED HERE #}
+<style>
+    input[type="text"], input[type="password"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    input[type="text"]:focus, input[type="password"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn-outline {
+        background-color: transparent;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn-outline:hover {
+        background-color: #667eea;
+        color: white;
+    }
+</style>
+{% endblock %}

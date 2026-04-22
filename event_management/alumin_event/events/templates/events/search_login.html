@@ -1,0 +1,48 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Search Login{%endblock %} {% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card p-4">
+        <h3 class="mb-3">Forgot Email or Phone Number </h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="input-group mb-3">
+            <input
+              type="text"
+              name="q"
+              class="form-control"
+              placeholder="Enter phone or email"
+              value="{{ query }}"
+            />
+            <button class="btn btn-primary" type="submit">Search</button>
+          </div>
+        </form>
+
+        {% if message %}
+        <div class="alert alert-warning">{{ message }}</div>
+        {% endif %} {% if result %}
+        <div class="card mt-3 p-3">
+          {% if result.type == 'email' %}
+          <p><strong>Email:</strong> {{ result.email }}</p>
+          <p>
+            <strong>Phone:</strong> {{ result.phone|default:'(not available)' }}
+          </p>
+          {% else %}
+          <p><strong>Phone:</strong> {{ result.phone }}</p>
+          <p>
+            <strong>Email:</strong> {{ result.email|default:'(not available)' }}
+          </p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="mt-4">
+          <a href="{% url 'event_overview' %}" class="btn btn-outline-secondary"
+            >Back to Home</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Form{% endblock %}
+
+{% block extra_head %}
+    {# Loads CSS/JS needed for widgets like rich text editors #}
+    {{ form.media }}
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .form-section {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1C3263;
+            box-shadow: 0 0 0 0.2rem rgba(28, 50, 99, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1C3263 0%, #15254a 100%);
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(28, 50, 99, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 0.5rem;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">✏️ Update Form</h2>
+        <p class="text-muted mb-4">
+            Modify the details below and save your changes.
+        </p>
+    </div>
+
+    <form id="update-form" method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        
+        <div class="form-section">
+            <h5 class="fw-bold text-primary mb-4">
+                <i class="bi bi-pencil-square me-2"></i>Form Content
+            </h5>
+
+            {% for field in form %}
+                <div class="mb-3" id="field-container-{{ field.name }}">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+
+                    {% if field.name == 'description' %}
+                        {{ field|safe }}
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                        <small class="form-text text-muted mt-1">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                    <div class="text-danger small mt-1">{{ field.errors }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <hr class="my-5">
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="{% url 'event_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle-fill me-2"></i>Update
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // --- 1. DYNAMIC PAYMENT FIELD ---
+    const requiresPayment = document.getElementById("id_requires_payment");
+    const paymentFieldContainer = document.getElementById("field-container-payment_amount");
+
+    function togglePaymentField() {
+        if (requiresPayment && paymentFieldContainer) {
+            paymentFieldContainer.style.display = requiresPayment.checked ? "block" : "none";
+        }
+    }
+
+    if (requiresPayment) {
+        // Run on page load to set the initial state
+        togglePaymentField();
+        // Add an event listener to run the function whenever the checkbox value changes
+        requiresPayment.addEventListener("change", togglePaymentField);
+    }
+
+    // --- 2. SUBMIT BUTTON STATE (UPGRADED) ---
+    const updateForm = document.getElementById('update-form');
+    if (updateForm) {
+        updateForm.addEventListener("submit", function() {
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+        });
+    }
+});
+</script>
+{% endblock %}

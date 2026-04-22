@@ -1,0 +1,1668 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}Kumaraguru Alumni Events - Connect, Share, Grow{%endblock %}
+    </title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* =============================================== */
+      /* ============= PROFESSIONAL TYPOGRAPHY ========= */
+      /* =============================================== */
+
+      /* CSS Custom Properties for Typography Scale - Inspired by K.Social */
+      :root {
+        /* Font Sizes - Clean & Readable Scale */
+        --font-size-xs: 0.75rem; /* 12px */
+        --font-size-sm: 0.875rem; /* 14px */
+        --font-size-base: 1rem; /* 16px */
+        --font-size-lg: 1.125rem; /* 18px */
+        --font-size-xl: 1.25rem; /* 20px */
+        --font-size-2xl: 1.5rem; /* 24px */
+        --font-size-3xl: 1.875rem; /* 30px */
+        --font-size-4xl: 2.25rem; /* 36px */
+        --font-size-5xl: 2.5rem; /* 40px - Reduced from 48px */
+        --font-size-6xl: 3rem; /* 48px - Reduced from 60px */
+
+        /* Font Weights - Balanced */
+        --font-weight-light: 300;
+        --font-weight-normal: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-bold: 700;
+
+        /* Line Heights - Optimized for readability */
+        --line-height-tight: 1.2;
+        --line-height-snug: 1.3;
+        --line-height-normal: 1.5;
+        --line-height-relaxed: 1.6;
+        --line-height-loose: 1.8;
+
+        /* Colors - Kumaraguru Brand Colors */
+        --primary-color: #1c3263; /* Kumaraguru blue */
+        --primary-dark: #15254a; /* Darker Kumaraguru blue */
+        --secondary-color: #6b7280; /* Neutral gray */
+        --accent-color: #059669; /* Green accent */
+        --text-primary: #111827; /* Dark text */
+        --text-secondary: #4b5563; /* Medium gray */
+        --text-muted: #9ca3af; /* Light gray */
+        --bg-primary: #ffffff; /* Pure white */
+        --bg-secondary: #f9fafb; /* Very light gray */
+        --bg-accent: #f3f4f6; /* Light accent */
+        --border-color: #e5e7eb; /* Light border */
+      }
+
+      /* =============================================== */
+      /* ================= SITE LOADER ================= */
+      /* =============================================== */
+      #site-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 0.8s ease-out, visibility 0s 0.8s;
+        opacity: 1;
+        visibility: visible;
+      }
+
+      #site-loader.loaded {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .loader-icon {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* =============================================== */
+      /* =============== GLOBAL STYLES ================= */
+      /* =============================================== */
+
+      * {
+        box-sizing: border-box;
+        font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+      }
+
+      body {
+        font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-relaxed);
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        padding-top: 70px;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* =============================================== */
+      /* =============== TYPOGRAPHY SYSTEM ============= */
+      /* =============================================== */
+
+      h1,
+      .h1 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-tight);
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+      }
+
+      h2,
+      .h2 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-snug);
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+      }
+
+      h3,
+      .h3 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-2xl);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-snug);
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      h4,
+      .h4 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-normal);
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      h5,
+      .h5 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-normal);
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      h6,
+      .h6 {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-normal);
+        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+      }
+
+      p {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-base);
+        line-height: var(--line-height-relaxed);
+        margin-bottom: 1rem;
+      }
+
+      .lead {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-relaxed);
+        color: var(--text-secondary);
+      }
+
+      .text-muted {
+        color: var(--text-muted) !important;
+      }
+
+      /* =============================================== */
+      /* ================= NAVIGATION ================== */
+      /* =============================================== */
+
+      .navbar {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        padding: 1rem 0;
+        transition: all 0.3s ease;
+      }
+
+      .navbar-brand {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-2xl);
+        font-weight: var(--font-weight-bold);
+        color: var(--text-primary) !important;
+        text-decoration: none;
+        letter-spacing: -0.025em;
+      }
+
+      .navbar-brand:hover {
+        color: var(--primary-color) !important;
+        transform: translateY(-1px);
+      }
+
+      .nav-link {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        color: var(--text-secondary) !important;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .nav-link:hover {
+        color: var(--primary-color) !important;
+        background-color: rgba(28, 50, 99, 0.1);
+      }
+
+      /* =============================================== */
+      /* =============== INSTITUTIONAL HERO ============ */
+      /* =============================================== */
+
+      .fun-factor-area1 {
+        position: relative;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--primary-dark) 100%
+        );
+        padding: 6rem 0;
+        color: white;
+        overflow: hidden;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+      }
+
+      .fun-bg-img1 {
+        background-image: url("https://kumaraguru.in/img/about/CampusSky.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+      }
+
+      .fun-bg-img1::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(28, 50, 99, 0.6) 0%,
+          rgba(21, 37, 74, 0.5) 100%
+        );
+        z-index: 1;
+      }
+
+      .fun-bg-img1::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            circle at 30% 20%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 70% 80%,
+            rgba(255, 255, 255, 0.05) 0%,
+            transparent 50%
+          );
+        z-index: 2;
+      }
+
+      .floating-particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 2;
+      }
+
+      .particle {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+      }
+
+      .particle:nth-child(1) {
+        width: 4px;
+        height: 4px;
+        top: 20%;
+        left: 10%;
+        animation-delay: 0s;
+      }
+      .particle:nth-child(2) {
+        width: 6px;
+        height: 6px;
+        top: 60%;
+        left: 80%;
+        animation-delay: 2s;
+      }
+      .particle:nth-child(3) {
+        width: 3px;
+        height: 3px;
+        top: 80%;
+        left: 20%;
+        animation-delay: 4s;
+      }
+      .particle:nth-child(4) {
+        width: 5px;
+        height: 5px;
+        top: 30%;
+        left: 70%;
+        animation-delay: 1s;
+      }
+      .particle:nth-child(5) {
+        width: 4px;
+        height: 4px;
+        top: 70%;
+        left: 50%;
+        animation-delay: 3s;
+      }
+
+      .unique-text-overlay {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        animation: fadeInUp 1s ease-out;
+      }
+
+      .about-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .about-container strong {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-black);
+        color: white;
+        display: block;
+        margin-bottom: 2.5rem;
+        letter-spacing: 0.1em;
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+
+      .about-container strong::after {
+        content: "";
+        position: absolute;
+        bottom: -0.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.8),
+          transparent
+        );
+        border-radius: 2px;
+      }
+
+      .about-container p {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-xl);
+        line-height: var(--line-height-relaxed);
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 2rem;
+        text-align: justify;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .about-container p strong {
+        font-weight: var(--font-weight-bold);
+        color: #ffd700;
+        font-size: inherit;
+        margin-bottom: 0;
+        letter-spacing: normal;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .about-container p strong::after {
+        display: none;
+      }
+
+      /* =============================================== */
+      /* =============== BUTTON SYSTEM ================= */
+      /* =============================================== */
+
+      .btn {
+        font-family: "Montserrat", sans-serif;
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-base);
+        padding: 0.875rem 2rem;
+        border-radius: 0.75rem;
+        border: none;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--primary-dark) 100%
+        );
+        color: white;
+        box-shadow: 0 4px 14px rgba(28, 50, 99, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(28, 50, 99, 0.4);
+        color: white;
+      }
+
+      .btn-outline-primary {
+        background: transparent;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+      }
+
+      .btn-outline-primary:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      .btn-lg {
+        padding: 1.125rem 2.5rem;
+        font-size: var(--font-size-lg);
+      }
+
+      /* =============================================== */
+      /* =============== SECTION STYLES ================ */
+      /* =============================================== */
+
+      .section {
+        padding: 6rem 0;
+        position: relative;
+      }
+
+      .section-title {
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-bold);
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+        color: var(--text-primary);
+        letter-spacing: 0.05em;
+      }
+
+      .section-title::before {
+        content: "";
+        position: absolute;
+        top: -1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        border-radius: 2px;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 2px;
+        background: var(--primary-color);
+        border-radius: 1px;
+      }
+
+      /* =============================================== */
+      /* ================= SEARCH BAR ================== */
+      /* =============================================== */
+
+      .event-search-container {
+  max-width: 700px;
+  margin: 0 auto 3rem auto;
+  background: var(--bg-primary);
+  padding: 1rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap; /* ensures inputs/buttons wrap if too small */
+  gap: 0.5rem;
+}
+
+.event-search-container .form-control {
+  flex: 1 1 auto; /* takes remaining width */
+  min-width: 200px; /* prevent collapsing too small */
+}
+
+.event-search-container .btn {
+  flex: 0 0 auto;
+}
+
+/* Optional: stack vertically on very small screens */
+@media (max-width: 480px) {
+  .event-search-container {
+    flex-direction: column;
+  }
+
+  .event-search-container .form-control,
+  .event-search-container .btn {
+    border-radius: 0.75rem !important;
+    width: 100%;
+  }
+}
+
+
+      /* =============================================== */
+      /* =============== CARD SYSTEM =================== */
+      /* =============================================== */
+
+      .card {
+        border: none;
+        border-radius: 1.5rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--bg-primary);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+        transform-origin: left;
+      }
+
+      .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 60px rgba(28, 50, 99, 0.2);
+      }
+
+      .card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .event-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .event-card .card-img-top {
+        height: 250px;
+        object-fit: cover;
+        transition: all 0.4s ease;
+        filter: brightness(0.9);
+      }
+
+      .event-card:hover .card-img-top {
+        transform: scale(1.1);
+        filter: brightness(1.1);
+      }
+
+      .event-card .card-body {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(248, 250, 252, 0.9) 100%
+        );
+      }
+
+      .event-card .card-title {
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-semibold);
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        line-height: var(--line-height-tight);
+      }
+
+      .event-card .card-title a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .event-card .card-title a:hover {
+        color: var(--primary-color);
+      }
+
+      .event-card .card-text {
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+      }
+
+      /* =============================================== */
+      /* =============== INSTITUTIONAL SECTION ========= */
+      /* =============================================== */
+
+      .institutional-section {
+        background: linear-gradient(
+          135deg,
+          var(--bg-secondary) 0%,
+          var(--bg-accent) 100%
+        );
+        padding: 4rem 0;
+      }
+
+      .institutional-content {
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .institutional-header {
+        margin-bottom: 2rem;
+      }
+
+      .institutional-title {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        color: var(--primary-color);
+        margin-bottom: 0;
+        letter-spacing: 0.05em;
+      }
+
+      .institutional-text {
+        text-align: left;
+      }
+
+      .institutional-paragraph {
+        font-family: "Montserrat", sans-serif;
+        font-size: var(--font-size-lg);
+        line-height: var(--line-height-relaxed);
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-align: justify;
+      }
+
+      .institutional-paragraph strong {
+        font-weight: var(--font-weight-semibold);
+        color: var(--primary-color);
+      }
+
+      /* =============================================== */
+      /* =============== STATS SECTION ================= */
+      /* =============================================== */
+
+      .stats-section {
+        background: var(--bg-primary);
+      }
+
+      .stat-card {
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+        border-radius: 1.5rem;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(248, 250, 252, 0.9) 100%
+        );
+        border: none;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        z-index: 1;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        box-shadow: 0 25px 50px rgba(28, 50, 99, 0.2);
+      }
+
+      .stat-card:hover::before {
+        opacity: 0.1;
+      }
+
+      .stat-card > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      .stat-icon {
+        font-size: var(--font-size-4xl);
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+        transition: all 0.4s ease;
+      }
+
+      .stat-card:hover .stat-icon {
+        transform: scale(1.2) rotate(5deg);
+        color: var(--accent-color);
+      }
+
+      .stat-number {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        transition: all 0.4s ease;
+      }
+
+      .stat-card:hover .stat-number {
+        color: var(--primary-color);
+        transform: scale(1.1);
+      }
+
+      .stat-label {
+        font-size: var(--font-size-base);
+        color: var(--text-secondary);
+        font-weight: var(--font-weight-medium);
+        transition: all 0.4s ease;
+      }
+
+      .stat-card:hover .stat-label {
+        color: var(--text-primary);
+      }
+
+      /* =============================================== */
+      /* =============== TESTIMONIALS ================== */
+      /* =============================================== */
+
+      .testimonials-section {
+        background: var(--bg-accent);
+      }
+
+      .testimonial-card {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(248, 250, 252, 0.9) 100%
+        );
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        position: relative;
+        border: none;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .testimonial-card::before {
+        content: '"';
+        position: absolute;
+        top: 1rem;
+        left: 1.5rem;
+        font-size: var(--font-size-5xl);
+        color: var(--primary-color);
+        opacity: 0.2;
+        font-weight: var(--font-weight-bold);
+        font-family: serif;
+      }
+
+      .testimonial-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(
+          180deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        border-radius: 0 2px 2px 0;
+      }
+
+      .testimonial-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(28, 50, 99, 0.15);
+      }
+
+      .testimonial-text {
+        font-size: var(--font-size-lg);
+        font-style: italic;
+        color: var(--text-secondary);
+        line-height: var(--line-height-relaxed);
+        margin-bottom: 1.5rem;
+        padding-left: 2rem;
+        position: relative;
+      }
+
+      .testimonial-author {
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-semibold);
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+      }
+
+      .testimonial-role {
+        font-size: var(--font-size-sm);
+        color: var(--primary-color);
+        font-weight: var(--font-weight-medium);
+      }
+
+      /* =============================================== */
+      /* ================= FOOTER ====================== */
+      /* =============================================== */
+
+      footer {
+        background: var(--text-primary);
+        color: white;
+        padding: 3rem 0 1rem;
+      }
+
+      .footer-title {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        margin-bottom: 0.75rem;
+      }
+
+      .footer-text {
+        font-size: var(--font-size-sm);
+        color: rgba(255, 255, 255, 0.8);
+        line-height: var(--line-height-relaxed);
+      }
+
+      .footer-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .footer-link:hover {
+        color: white;
+      }
+
+      .social-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-right: 0.5rem;
+      }
+
+      .social-links a:hover {
+        background: var(--primary-color);
+        transform: translateY(-2px);
+      }
+      /*
+  This is the key to removing the hyperlink appearance.
+  It applies to the <a> tag that wraps your entire card.
+*/
+      .card-link-wrapper,
+      .card-link-wrapper:hover {
+        /* Removes the underline */
+        text-decoration: none;
+
+        /* Makes the text use its natural color (e.g., black) instead of the link color (e.g., blue) */
+        color: inherit;
+      }
+
+      /* This part is for the interactive hover effect.
+  It makes the card lift up when you mouse over it.
+*/
+      .card-link-wrapper {
+        display: block;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      }
+
+      .card-link-wrapper:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+      .registration-badge {
+        margin-right: 12px; /* Adjust the value as needed */
+      }
+
+      /* =============================================== */
+      /* =============== RESPONSIVE DESIGN ============= */
+      /* =============================================== */
+
+      @media (max-width: 768px) {
+        body {
+          padding-top: 60px;
+        }
+        .fun-factor-area1 {
+          padding: 2rem 0;
+        }
+        .about-container {
+          padding: 1rem;
+        }
+        .about-container strong {
+          font-size: var(--font-size-2xl);
+        }
+        .about-container p {
+          font-size: var(--font-size-base);
+          text-align: left;
+        }
+        .section {
+          padding: 2rem 0;
+        }
+        .section-title {
+          font-size: var(--font-size-2xl);
+        }
+        .btn {
+          width: 100%;
+          max-width: 280px;
+        }
+        .stat-card {
+          margin-bottom: 1rem;
+        }
+        .testimonial-card {
+          margin-bottom: 1rem;
+        }
+        .institutional-section {
+          padding: 2rem 0;
+        }
+        .institutional-title {
+          font-size: var(--font-size-2xl);
+        }
+        .institutional-paragraph {
+          font-size: var(--font-size-base);
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .about-container strong {
+          font-size: var(--font-size-xl);
+        }
+        .about-container p {
+          font-size: var(--font-size-sm);
+        }
+        .section-title {
+          font-size: var(--font-size-xl);
+        }
+        .card-body {
+          padding: 1rem;
+        }
+        .stat-number {
+          font-size: var(--font-size-xl);
+        }
+        .stat-icon {
+          font-size: var(--font-size-2xl);
+        }
+        .institutional-title {
+          font-size: var(--font-size-xl);
+        }
+        .institutional-paragraph {
+          font-size: var(--font-size-sm);
+        }
+      }
+
+      /* =============================================== */
+      /* =============== UTILITY CLASSES =============== */
+      /* =============================================== */
+
+      .text-gradient {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .shadow-soft {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+      .shadow-medium {
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+      }
+      .shadow-strong {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      /* =============================================== */
+      /* =============== ANIMATIONS ==================== */
+      /* =============================================== */
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out;
+      }
+      .animate-slide-in-left {
+        animation: slideInLeft 0.8s ease-out;
+      }
+      .animate-slide-in-right {
+        animation: slideInRight 0.8s ease-out;
+      }
+      .animate-pulse {
+        animation: pulse 2s infinite;
+      }
+      .animate-float {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      /* =============================================== */
+      /* =============== GLOBAL TRANSITIONS ============ */
+      /* =============================================== */
+
+      .btn,
+      .nav-link,
+      .card,
+      .social-links a,
+      .form-control {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <div id="site-loader">
+      <div class="loader-icon"></div>
+    </div>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top shadow-sm">
+      <div class="container">
+        <a
+          class="navbar-brand fw-bold text-dark"
+          href="{% url 'event_overview' %}"
+        >
+          <img
+            src="https://campus.kumaraguru.in/static/bootstrap/img/KILogo.jpeg"
+            height="60"
+            class="me-2"
+          />
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div
+          class="collapse navbar-collapse justify-content-end"
+          id="navbarNav"
+        >
+          <ul class="navbar-nav align-items-center">
+            <li class="nav-item">
+              <a
+                class="nav-link text-dark"
+                href="{% url 'search_login' %}"
+                title="Search Login"
+              >
+                <i class="bi bi-person-lines-fill"></i>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-dark" href="{% url 'event_overview' %}">
+                <i class="bi bi-calendar-event me-1"></i>Home
+              </a>
+            </li>
+            {% if request.user.is_authenticated %}
+<li class="nav-item">
+  <a
+    class="nav-link text-dark"
+    href="{% url 'add_testimonial' %}"
+    title="Share Your Story"
+  >
+    <i class="bi bi-chat-quote-fill"></i>
+  </a>
+</li>
+{% endif %}
+            <li class="nav-item">
+              
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-dark" href="#events">
+                <i class="bi bi-calendar3 me-1"></i>Events
+              </a>
+            </li>
+            {% if user.is_authenticated %}
+            <li class="nav-item">
+              <span class="nav-link text-dark mx-2"
+                >Hi, {{ user.username }}</span
+              >
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-outline-dark ms-2" href="{% url 'logout' %}">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </a>
+            </li>
+            {% else %}
+            <li class="nav-item">
+              <a class="btn btn-outline-dark me-2" href="{% url 'login' %}">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    {% block hero %}
+    <div
+      id="stats"
+      class="fun-factor-area1 fun-bg-img1"
+      style="padding-bottom: 15%"
+    >
+      <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="container">
+        <div class="unique-text-overlay">
+          <div class="about-container">
+            <strong>KUMARAGURU INSTITUTION's </strong>
+
+            <p style="font-size: medium">
+              A multifaceted hub of learning instituted in 1984 with Kumaraguru
+              College of Technology (KCT), KCT Business School (KCT BS) in 2005,
+              Kumaraguru Institute of Agriculture (KIA) in 2014 Kumaraguru
+              College of Liberal Arts and Science (KCLAS) in 2018 and Kumaraguru
+              School of Business (KSB) in 2022, is an integral part of Sakthi
+              Group established by visionary statesman Arutchelvar Dr. N.
+              Mahalingam.
+            </p>
+
+            <p style="font-size: medium">
+              Commemorating 41 years of educational excellence, Kumaraguru
+              Institutions remains committed to its founding vision of
+              empowering conscientious young minds through transformative
+              learning experience.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endblock %}
+
+    <section class="section stats-section" style="padding: 3rem 0">
+      <div class="container">
+        <h2 class="section-title" style="margin-bottom: 2rem">
+          Our Alumni Impact
+        </h2>
+        <div class="row g-4 justify-content-center">
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <i class="bi bi-book-fill stat-icon"></i>
+              <div class="stat-number">4</div>
+              <div class="stat-label">Chapters</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <i class="bi bi-people-fill stat-icon"></i>
+              <div class="stat-number">27000+</div>
+              <div class="stat-label">Total Alumni</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <i class="bi bi-geo-alt-fill stat-icon"></i>
+              <div class="stat-number">822</div>
+              <div class="stat-label">Total Locations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="events" class="section">
+      <div class="container">
+        <h2 class="section-title">Upcoming Events</h2>
+
+        <div class="event-search-container mb-5">
+          <form
+            action="{% url 'event_overview' %}"
+            method="get"
+            class="input-group"
+          >
+            <input
+              type="text"
+              name="q"
+              class="form-control"
+              placeholder="Search for events by name..."
+              value="{{ search_query|default:'' }}"
+              aria-label="Search for events"
+            />
+            <button class="btn btn-primary" type="submit" aria-label="Search">
+              <i class="bi bi-search"></i>
+            </button>
+          </form>
+        </div>
+
+        {% if search_query %}
+        <div
+          class="d-flex justify-content-center align-items-center gap-3 mb-4"
+        >
+          <h4 class="mb-0">
+            Showing results for:
+            <span class="text-primary">"{{ search_query }}"</span>
+          </h4>
+          <a
+            href="{% url 'event_overview' %}"
+            class="btn btn-sm btn-outline-secondary"
+            title="Clear search results"
+          >
+            <i class="bi bi-x-lg me-1"></i> Clear
+          </a>
+        </div>
+        {% endif %}
+        <div class="row g-4">
+          {% for event in events %}
+          <div class="col-12 col-md-6 col-lg-4 d-flex">
+            {% if event.registration_deadline > now %}
+            <a
+              href="{% url 'register_event' event.id %}"
+              class="card-link-wrapper"
+            >
+              <div class="card event-card h-100">
+                {% if event.image %}
+                <img
+                  src="{{ event.image.url }}"
+                  alt="{{ event.name }}"
+                  class="card-img-top"
+                />
+                {% else %}
+                <div
+                  class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                  style="height: 200px"
+                >
+                  <i
+                    class="bi bi-calendar-event text-muted"
+                    style="font-size: 3rem"
+                  ></i>
+                </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                  <h3 class="card-title">{{ event.name }}</h3>
+                  <p class="card-text">
+                    <i class="bi bi-calendar3 me-2 text-primary"></i>
+                    <strong>Date:</strong> {{ event.date|date:"F j, Y g:i A" }}
+                  </p>
+                  <p class="card-text">
+                    <i class="bi bi-tag-fill me-2 text-primary"></i>
+                    <strong>Type:</strong> {{ event.get_event_type_display }}
+                  </p>
+                  <div class="mt-auto">
+                    <div
+                      class="d-flex align-items-center justify-content-between"
+                    >
+                      <span class="badge bg-success registration-badge">
+                        <i class="bi bi-check-circle-fill me-1"></i>Registration
+                        Open
+                      </span>
+                      <br />
+                      <span class="btn btn-primary btn-sm"> Register Now </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+            {% else %}
+            <div class="card event-card h-100 event-card-disabled">
+              {% if event.image %}
+              <img
+                src="{{ event.image.url }}"
+                alt="{{ event.name }}"
+                class="card-img-top"
+              />
+              {% else %}
+              <div
+                class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                style="height: 200px"
+              >
+                <i
+                  class="bi bi-calendar-event text-muted"
+                  style="font-size: 3rem"
+                ></i>
+              </div>
+              {% endif %}
+              <div class="card-body d-flex flex-column">
+                <h3 class="card-title">
+                  <a href="{% url 'event_detail' event.pk %}"
+                    >{{ event.name }}</a
+                  >
+                </h3>
+                <p class="card-text">
+                  <i class="bi bi-calendar3 me-2 text-primary"></i>
+                  <strong>Date:</strong> {{ event.date|date:"F j, Y g:i A" }}
+                </p>
+                <p class="card-text">
+                  <i class="bi bi-tag-fill me-2 text-primary"></i>
+                  <strong>Type:</strong> {{ event.get_event_type_display }}
+                </p>
+                <div class="mt-auto">
+                  <span class="badge bg-danger">
+                    <i class="bi bi-x-circle-fill me-1"></i>Registration Closed
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <div class="card text-center p-5 animate-fade-in-up">
+              <div class="card-body">
+                <i
+                  class="bi bi-search text-muted mb-3"
+                  style="font-size: 4rem"
+                ></i>
+                {% if search_query %}
+                <h3 class="card-title">No Events Found</h3>
+                <p class="card-text text-muted">
+                  Your search for "{{ search_query }}" did not match any events.
+                </p>
+                <a
+                  href="{% url 'event_overview' %}"
+                  class="btn btn-outline-primary mt-3"
+                >
+                  <i class="bi bi-arrow-left me-2"></i>Back to All Events
+                </a>
+                {% else %}
+                <h3 class="card-title">No Events Available</h3>
+                <p class="card-text text-muted">
+                  There are no upcoming events at the moment. Please check back
+                  soon!
+                </p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section testimonials-section">
+  <div class="container">
+    <h2 class="section-title">What Our Alumni Say</h2>
+    <div class="row g-4">
+
+      {% for testimonial in testimonials %}
+        <div class="col-md-6 col-lg-4">
+          <div class="testimonial-card">
+            
+            {% if testimonial.image %}
+              
+              <img src="{{ testimonial.image.url }}" alt="Photo of {{ testimonial.author }}" class="testimonial-img mb-3" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto; display: block;">
+            {% endif %}
+
+            <p class="testimonial-text">"{{ testimonial.text }}"</p>
+            <div class="testimonial-author">{{ testimonial.author }}</div>
+            <div class="testimonial-role">{{ testimonial.role }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col">
+          <p class="text-center">No testimonials have been shared yet. Be the first!</p>
+        </div>
+      {% endfor %}
+      </div>
+  </div>
+</section>
+
+    <footer class="mt-auto">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 col-lg-4 col-xl-3 mb-4">
+            <h6 class="footer-title">
+              <img
+                src="https://campus.kumaraguru.in/static/bootstrap/img/KILogo.jpeg"
+                alt="Kumaraguru Logo"
+                style="
+                  height: 24px;
+                  width: auto;
+                  margin-right: 8px;
+                  vertical-align: middle;
+                "
+              />Alumni Events
+            </h6>
+            <p class="footer-text">
+              Connecting alumni from Kumaraguru Institutions. Join us for
+              exclusive events and networking opportunities across the globe.
+            </p>
+          </div>
+
+          <div class="col-md-2 col-lg-2 col-xl-2 mb-4">
+            <h6 class="footer-title">Quick Links</h6>
+            <p><a href="#events" class="footer-link">Upcoming Events</a></p>
+           
+          </div>
+
+          <div class="col-md-6 col-lg-6 col-xl-7 mb-4">
+            <h6 class="footer-title">Contact</h6>
+            <p class="footer-text">
+              <i class="bi bi-geo-alt-fill me-2"></i>KCT Alumni Relations,
+              Kumaraguru College of Technology, Saravanampatty, Coimbatore,
+              Tamil Nadu - 641049.
+            </p>
+            <p class="footer-text">
+              <i class="bi bi-telephone-fill me-2"></i> +91 73958 20526
+            </p>
+            <p class="footer-text">
+              <i class="bi bi-envelope-fill me-2"></i>alumni@kct.ac.in
+            </p>
+
+            <div class="social-links mt-4">
+              <a href="https://www.facebook.com/ki.alumni/" target="_blank">
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <!-- <a href="https://twitter.com/yourhandle" target="_blank">
+                       <i class="bi bi-twitter-x"></i>
+                    </a> -->
+              <a
+                href="https://www.linkedin.com/in/kumaraguru-alumni-relations-ab62bb91/"
+                target="_blank"
+              >
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+              <a
+                href="https://www.instagram.com/kumaraguru_alumni?igsh=MTI5bjE1NzI2dWsxcA%3D%3D&utm_source=qr"
+                target="_blank"
+              >
+                <i class="fab fa-instagram"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.2)" />
+
+        <div class="text-center">
+          <p class="footer-text mb-0">KCT Alumni © All Rights Reserved 2025</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Site Loader
+      window.addEventListener("load", function () {
+        const loader = document.getElementById("site-loader");
+        if (loader) {
+          loader.classList.add("loaded");
+        }
+      });
+
+      // Smooth scrolling for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        });
+      });
+
+      // Navbar scroll effect
+      window.addEventListener("scroll", function () {
+        const navbar = document.querySelector(".navbar");
+        if (window.scrollY > 50) {
+          navbar.style.background = "rgba(255, 255, 255, 0.98)";
+          navbar.style.boxShadow = "0 2px 20px rgba(0, 0, 0, 0.1)";
+        } else {
+          navbar.style.background = "rgba(255, 255, 255, 0.95)";
+          navbar.style.boxShadow = "none";
+        }
+      });
+
+      // Animate elements on scroll
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px",
+      };
+
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = "1";
+            entry.target.style.transform = "translateY(0)";
+          }
+        });
+      }, observerOptions);
+
+      // Observe cards and sections
+      document
+        .querySelectorAll(".card, .stat-card, .testimonial-card")
+        .forEach((el) => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(30px)";
+          el.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+          observer.observe(el);
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

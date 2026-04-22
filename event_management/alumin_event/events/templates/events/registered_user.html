@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Event Registration{% endblock %}
+
+{% block hero_full_width %}
+<div class="event-hero">
+    {% if event.image %}
+        <img src="{{ event.image.url }}" alt="{{ event.name }}" class="event-hero-img">
+    {% endif %}
+    <div class="event-hero-overlay"></div>
+    <div class="container text-center text-white event-hero-content">
+        <h1 class="display-4 fw-bold" style="color:white">{{ event.name }}</h1>
+        <p class="lead"><i class="bi bi-calendar3 me-2"></i>{{ event.date|date:"F j, Y, g:i A" }}</p>
+        <div id="countdown" class="d-flex justify-content-center gap-3 gap-md-4 mt-4" data-event-date="{{ event.date|date:'Y-m-d\TH:i:s' }}">
+            <div class="time-box"><span id="days">00</span><small>Days</small></div>
+            <div class="time-box"><span id="hours">00</span><small>Hours</small></div>
+            <div class="time-box"><span id="minutes">00</span><small>Minutes</small></div>
+            <div class="time-box"><span id="seconds">00</span><small>Seconds</small></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{# --- MAIN REGISTRATION FLOW --- #}
+{% if user.is_authenticated %}
+
+    {# Sub-state 2a: Already registered. #}
+    {% if is_registered %}
+        <div class="text-center">
+            <h2 class="mb-4 text-center fw-bold">Event: {{ event.name }}</h2>
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle-fill me-2"></i>You are already registered for this event!
+            </div>
+        </div>
+
+    {# Sub-state 2b: Verified but NOT yet registered. Show the pre-filled & styled form. #}
+    {% else %}
+        <h2 class="mb-4 text-center fw-bold">Register for: {{ event.name }}</h2>
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle-fill me-2"></i>Your information is pre-filled. You can update it below.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if registration_form.non_field_errors %}<div class="alert alert-danger">{{ registration_form.non_field_errors }}</div>{% endif %}
+
+            <fieldset>
+                <legend class="h4 fw-bold border-bottom pb-2 mb-4">Your Information</legend>
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        {{ registration_form.f_name.label_tag }}
+                        {{ registration_form.f_name }}
+                        {% if registration_form.f_name.errors %}<div class="text-danger small mt-1">{{ registration_form.f_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ registration_form.lname.label_tag }}
+                        {{ registration_form.lname }}
+                        {% if registration_form.lname.errors %}<div class="text-danger small mt-1">{{ registration_form.lname.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-12 mb-3">
+                        {{ registration_form.personal_email_id.label_tag }}
+                        {{ registration_form.personal_email_id }}
+                        {% if registration_form.personal_email_id.errors %}<div class="text-danger small mt-1">{{ registration_form.personal_email_id.errors }}</div>{% endif %}
+                    </div>
+                     <div class="col-12 mb-3">
+                  {{ registration_form.linkedin_link.label_tag }}
+                    {{ registration_form.linkedin_link }}
+                      {% if registration_form.linkedin_link.errors %}<div class="text-danger small mt-1">{{ registration_form.linkedin_link.errors }}</div>{% endif %}
+                            </div>
+                     <div class="col-12 mb-3">
+                    {{ registration_form.department.label_tag }}
+        {{ registration_form.department }}
+        {% if registration_form.department.errors %}<div class="text-danger small mt-1">{{ registration_form.department.errors }}</div>{% endif %}
+    </div>
+                    <div class="col-md-6 mb-3">
+                        {% if phone_editable %}
+                            {{ registration_form.mobile_number.label_tag }}
+                            {{ registration_form.mobile_number }}
+                            {% if registration_form.mobile_number.errors %}
+                                <div class="text-danger small mt-1">{{ registration_form.mobile_number.errors }}</div>
+                            {% endif %}
+                        {% else %}
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" value="{{ phone_display|default:'' }}" readonly aria-readonly="true" />
+                            <input type="hidden" name="mobile_number" value="{{ phone_display|default:'' }}" />
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ registration_form.kumaraguru_institution_name.label_tag }}
+                        {{ registration_form.kumaraguru_institution_name }}
+                        {% if registration_form.kumaraguru_institution_name.errors %}<div class="text-danger small mt-1">{{ registration_form.kumaraguru_institution_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ registration_form.program_level.label_tag }}
+                        {{ registration_form.program_level }}
+                        {% if registration_form.program_level.errors %}<div class="text-danger small mt-1">{{ registration_form.program_level.errors }}</div>{% endif %}
+                    </div>
+                    
+                </div>
+            </fieldset>
+
+            <hr class="my-5">
+
+            <fieldset>
+                <legend class="h4 fw-bold border-bottom pb-2 mb-4">Current Professional Status</legend>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="current_status" class="form-label">Select Your Status</label>
+                        <select class="form-select" name="current_status" id="current_status" required>
+                            <option value="" selected disabled>-- Please Select --</option>
+                            <option value="private" {% if registration_form.current_status.value == "private" %}selected{% endif %}>Working in Private Company</option>
+                            <option value="public" {% if registration_form.current_status.value == "public" %}selected{% endif %}>Working in Public Sector</option>
+                            <option value="business" {% if registration_form.current_status.value == "business" %}selected{% endif %}>Business / Entrepreneur</option>
+                            <option value="education" {% if registration_form.current_status.value == "education" %}selected{% endif %}>Pursuing Higher Education</option>
+                            <option value="others" {% if registration_form.current_status.value == "others" %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div id="private_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Private Company Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Organization Name</label>
+                        <input type="text" class="form-control" name="organization" value="{{ registration_form.organization.value|default:'' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="public_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Government/Public Sector Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Government Organization Name</label>
+                        <input type="text" class="form-control" name="public_org_name" value="{{ registration_form.public_org_name.value|default:'' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="employment_details_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Employment Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Designation</label>
+                        <input type="text" class="form-control" name="designation" value="{{ registration_form.designation.value|default:'' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Joining Date</label>
+                        <input type="date" name="joining_date" class="form-control" value="{{ registration_form.joining_date.value|date:'Y-m-d' }}">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" name="current_location" value="{{ registration_form.current_location.value|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div id="business_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Business Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Organization Name</label><input type="text" class="form-control" name="business_org_name" value="{{ registration_form.business_org_name.value|default:'' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Designation</label><input type="text" class="form-control" name="business_designation" value="{{ registration_form.business_designation.value|default:'' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Business Type</label><select class="form-select" name="business_type"><option value="">--Select--</option><option value="manufacturing" {% if registration_form.business_type.value == "manufacturing" %}selected{% endif %}>Manufacturing</option><option value="services" {% if registration_form.business_type.value == "services" %}selected{% endif %}>Services</option><option value="other">Other</option></select></div>
+                    <div class="col-md-6"><label class="form-label">Company Type</label><select class="form-select" name="company_type"><option value="">--Select--</option><option value="proprietorship" {% if registration_form.company_type.value == "proprietorship" %}selected{% endif %}>Proprietorship</option><option value="partnership" {% if registration_form.company_type.value == "partnership" %}selected{% endif %}>Partnership</option><option value="other">Other</option></select></div>
+                    <div class="col-md-6"><label class="form-label">Location</label><input type="text" class="form-control" name="business_location" value="{{ registration_form.business_location.value|default:'' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Website</label><input type="url" class="form-control" name="website" value="{{ registration_form.website.value|default:'' }}"></div>
+                </div>
+            </div>
+
+            <div id="education_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Higher Education Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Degree/Program</label><input type="text" class="form-control" name="degree_program" value="{{ registration_form.degree_program.value|default:'' }}"></div>
+                    <div class="col-md-6"><label class="form-label">University Name</label><input type="text" class="form-control" name="institution" value="{{ registration_form.institution.value|default:'' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Country</label><input type="text" class="form-control" name="education_location" value="{{ registration_form.education_location.value|default:'' }}"></div>
+                </div>
+            </div>
+
+            <div id="others_fields" class="status-fields mt-4 p-3 bg-light border rounded-3 d-none">
+                <h6 class="fw-bold mb-3">Other Details</h6>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label">Please provide details here</label><textarea class="form-control" name="other_status_details" rows="4">{{ registration_form.other_status_details.value|default:'' }}</textarea></div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-5">
+                {% if others_restricted %}
+                    <div class="alert alert-warning text-center">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Your account is pending admin verification. You can update your profile here, but you cannot register for events until approved.
+                    </div>
+                    <button type="submit" id="register-btn-disabled" class="btn btn-secondary btn-lg" disabled aria-disabled="true">Registration locked</button>
+                    <a href="{% url 'event_overview' %}" class="btn btn-outline-secondary">← Back to Events</a>
+                {% else %}
+                    <button type="submit" id="register-btn" class="btn btn-primary btn-lg">Register for Event</button>
+                    <a href="{% url 'event_overview' %}" class="btn btn-outline-secondary">← Back to Events</a>
+                {% endif %}
+            </div>
+        </form>
+    {% endif %}
+
+{% else %}
+    {# STATE 3: Not logged in. #}
+    <div class="login-prompt-container">
+        <div class="card shadow-lg p-4 p-md-5 text-center">
+            <h3 class="fw-bold mb-3">Join the Event</h3>
+            <p class="text-muted mb-4">Please sign in with your Google account to continue.</p>
+            <a href="{{ google_login_url }}" id="google-signin-btn" class="btn btn-google btn-lg">
+                <i class="bi bi-google me-2"></i>Sign in with Google
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<div class="modal fade" id="verificationModal" tabindex="-1" aria-labelledby="verificationModalLabel" aria-hidden="true">
+  </div>
+{% endblock %}
+
+{# Extra CSS + JS blocks stay the same as your version #}
+
+
+
+{% block extra_css %}
+<style>
+.event-hero {
+    position: relative;
+    height: 40vh; /* 40% of the viewport height */
+    min-height: 350px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+.event-hero-img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+.event-hero-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+}
+.event-hero-content {
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+}
+#countdown .time-box {
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(5px);
+    transition: transform 0.3s, background 0.3s;
+    line-height: 1.2;
+}
+#countdown .time-box span {
+    font-size: 2rem;
+    font-weight: bold;
+    display: block;
+}
+#countdown .time-box:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.2);
+}
+
+{# NEW styles for the login container #}
+.login-prompt-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+}
+.login-prompt-container .card {
+    max-width: 500px;
+    width: 100%;
+    border: none;
+}
+.btn-google {
+    background-color: #4285F4;
+    color: white;
+    transition: background-color 0.3s;
+}
+.btn-google:hover {
+    background-color: #357ae8;
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// A single event listener to run all scripts when the page is ready
+document.addEventListener("DOMContentLoaded", function() {
+
+    // ---- 1. DYNAMIC FORM FIELDS LOGIC ----
+    const statusSelect = document.getElementById("current_status");
+    const allStatusFields = document.querySelectorAll(".status-fields");
+
+    function updateFields() {
+        if (!statusSelect) return; 
+
+        const selectedValue = statusSelect.value;
+        const employmentDetails = document.getElementById("employment_details_fields");
+
+        // First, hide all conditional sections
+        allStatusFields.forEach(fieldDiv => {
+            fieldDiv.classList.add("d-none");
+        });
+
+        // Second, show the main section that matches the selected status
+        const primaryDivToShow = document.getElementById(selectedValue + '_fields');
+        if (primaryDivToShow) {
+            primaryDivToShow.classList.remove("d-none");
+        }
+
+        // Third, ALSO show the shared employment details if status is 'private' OR 'public'
+        if (selectedValue === 'private' || selectedValue === 'public') {
+            if (employmentDetails) {
+                employmentDetails.classList.remove("d-none");
+            }
+        }
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener("change", updateFields);
+        updateFields(); // Run once on page load to set the correct initial state
+    }
+
+    // ---- 2. COUNTDOWN TIMER LOGIC ----
+    const countdownEl = document.getElementById("countdown");
+    if (countdownEl) {
+        const countDownDate = new Date(countdownEl.dataset.eventDate).getTime();
+        const countdownInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = countDownDate - now;
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                countdownEl.innerHTML = "<h4 class='fw-bold'>This event has already started!</h4>";
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = String(days).padStart(2, '0');
+            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+        }, 1000);
+    }
+
+    // ---- 3. BUTTON CLICK PREVENTION LOGIC ----
+    // This targets the first form on the page, which is the main registration form
+    const registrationForm = document.querySelector('form'); 
+    const registerBtn = document.getElementById('register-btn');
+
+    if (registrationForm && registerBtn) {
+        registrationForm.addEventListener('submit', function() {
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                Registering...
+            `;
+        });
+    }
+
+    const googleSignInBtn = document.getElementById('google-signin-btn');
+    if (googleSignInBtn) {
+        googleSignInBtn.addEventListener('click', function() {
+            googleSignInBtn.classList.add('disabled');
+            googleSignInBtn.setAttribute('aria-disabled', 'true');
+            googleSignInBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                Redirecting...
+            `;
+        });
+    }
+});
+
+
+// ---- 4. SUBMISSION MODAL FUNCTION ----
+// This function is defined globally so it can be called from an onclick attribute
+function viewSubmission(formId) {
+    const modal = document.getElementById('submissionModal');
+    if (!modal) {
+        alert('Modal not found!');
+        return;
+    }
+
+    const submissionDataDiv = document.getElementById('submission-data-' + formId);
+    if (!submissionDataDiv) {
+        alert('No submissions found for this form. Form ID: ' + formId);
+        return;
+    }
+
+    const userName = submissionDataDiv.getAttribute('data-user-name');
+    const userEmail = submissionDataDiv.getAttribute('data-user-email');
+    const submittedAt = submissionDataDiv.getAttribute('data-submitted-at');
+    const formDataScript = document.getElementById('form-data-' + formId);
+    
+    if (!formDataScript) {
+        alert('Form data not found for this submission.');
+        return;
+    }
+    
+    try {
+        const formData = JSON.parse(formDataScript.textContent);
+        let modalContent = `<div class="row">...</div>`; // Your modal content building logic here...
+        
+        document.getElementById('submissionDetails').innerHTML = modalContent;
+        const bootstrapModal = new bootstrap.Modal(modal);
+        bootstrapModal.show();
+        
+    } catch (e) {
+        console.error('JSON parse error:', e);
+        // Your error handling logic here...
+    }
+}
+</script>
+
+<!-- Submission Details Modal -->
+<div class="modal fade" id="submissionModal" tabindex="-1" aria-labelledby="submissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="submissionModalLabel">
+                    <i class="bi bi-file-earmark-text me-2"></i>Submission Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="submissionDetails">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

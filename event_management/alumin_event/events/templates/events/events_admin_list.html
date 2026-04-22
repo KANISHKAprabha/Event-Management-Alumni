@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Events Overview{% endblock %}
+
+{% block extra_head %}
+{# Custom CSS copied for a consistent, light-grey theme #}
+<style>
+    :root {
+        --primary-accent: #212529; /* A dark charcoal for accents */
+        --page-bg: #f8f9fa;
+        --card-bg: #ffffff;
+        --border-color: #dee2e6;
+        --inactive-color: #6c757d;
+        --text-dark: #212529;
+    }
+
+    body {
+        background-color: var(--page-bg);
+    }
+
+    .h1, .h3 {
+        color: var(--text-dark);
+        font-weight: 600;
+    }
+
+    /* Card styling for the list items */
+    .event-card {
+        border: 1px solid var(--border-color);
+        border-left-width: 4px; /* A subtle accent border */
+        border-left-color: var(--primary-accent);
+        transition: box-shadow 0.2s ease-in-out, transform 0.2s ease;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+    .event-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.07) !important;
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container py-4 py-md-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Event Submissions & Payments</h1>
+        <a href="{% url 'event_list' %}" class="btn btn-outline-secondary">
+             <i class="bi bi-arrow-left"></i> Back to Management
+        </a>
+    </div>
+
+    <div class="event-list-container">
+        {% for event in events %}
+            <div class="card event-card shadow-sm mb-3">
+                <div class="card-body p-3">
+                    <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+                        <div class="mb-2 mb-sm-0">
+                            <span class="fw-bold fs-6">{{ event.name }}</span>
+                            {# You could add more event details here if available, e.g., a date #}
+                            {# <small class="text-muted d-block">{{ event.date|date:"d M Y" }}</small> #}
+                        </div>
+                        
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'event_submissions' event.id %}" class="btn btn-primary">
+                                <i class="bi bi-card-list"></i> View Submissions
+                            </a>
+                            <a href="{% url 'event_payments' event.id %}" class="btn btn-success">
+                                <i class="bi bi-credit-card"></i> View Payments
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h5 class="card-title">No Events Found</h5>
+                    <p class="text-muted fst-italic mb-0">There are no events available to view at this time.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

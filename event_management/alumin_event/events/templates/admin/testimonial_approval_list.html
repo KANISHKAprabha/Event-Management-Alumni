@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Testimonial Approvals{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Pending Testimonials ({{ pending_testimonials.count }})</h2>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+        </a>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% for testimonial in pending_testimonials %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        {% if testimonial.image %}
+                            <img src="{{ testimonial.image.url }}" alt="Photo of {{ testimonial.author }}" class="img-fluid rounded-circle mb-2" style="width: 100px; height: 100px; object-fit: cover;">
+                        {% endif %}
+                        <h5 class="card-title mb-1">{{ testimonial.author }}</h5>
+                        <p class="card-subtitle text-muted">{{ testimonial.role }}</p>
+                        <small class="text-muted">Submitted: {{ testimonial.submitted_at|date:"d M Y" }}</small>
+                    </div>
+
+                    <div class="col-md-9 d-flex flex-column">
+                        <p class="card-text flex-grow-1">"{{ testimonial.text }}"</p>
+                        
+                        <form action="{% url 'manage_testimonials' %}" method="post" class="d-flex justify-content-end align-items-end mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="testimonial_pk" value="{{ testimonial.pk }}">
+                            
+                            <button type="submit" name="action" value="reject" class="btn btn-outline-danger btn-sm me-2">Reject</button>
+                            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info text-center" role="alert">
+            🎉 Great job! There are no pending testimonials to review.
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Event Management Dashboard{% endblock %}
+
+{% block extra_head %}
+{# Custom CSS for a clean, minimalist, light-grey theme #}
+<style>
+    :root {
+        --primary-accent: #212529; /* A dark charcoal for accents */
+        --subtle-highlight-bg: #e9ecef; /* Very light grey for active headers */
+        --page-bg: #f8f9fa;
+        --card-bg: #ffffff;
+        --border-color: #dee2e6;
+        --inactive-color: #6c757d;
+        --text-dark: #212529;
+    }
+
+    body {
+        background-color: var(--page-bg);
+    }
+
+    .h1, .h3 {
+        color: var(--text-dark);
+        font-weight: 600; /* Slightly less bold for a cleaner look */
+    }
+
+    /* --- Event Card Styling --- */
+    .event-card {
+        border: 1px solid var(--border-color);
+        border-left-width: 4px; /* A subtle accent border */
+        border-left-color: var(--primary-accent); /* Default to active color */
+        transition: box-shadow 0.2s ease-in-out;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .event-card.inactive {
+        border-left-color: var(--inactive-color);
+    }
+    
+    .event-card .card-header {
+        background-color: var(--card-bg);
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .card-header-button {
+        text-decoration: none;
+        color: var(--text-dark);
+        display: block;
+        padding: 1rem 1.25rem;
+        transition: background-color 0.2s ease;
+    }
+    
+    /* Active header now uses a subtle light grey highlight */
+    .card-header-button[aria-expanded="true"] {
+        background-color: var(--subtle-highlight-bg);
+    }
+
+    .card-header-button:after {
+        font-family: 'bootstrap-icons';
+        content: "\f282"; /* Chevron down icon */
+        float: right;
+        transition: transform 0.2s ease-in-out;
+        font-weight: bold;
+        color: #6c757d;
+    }
+
+    .card-header-button[aria-expanded="true"]:after {
+        transform: rotate(-180deg);
+    }
+    
+    .card-body {
+        background-color: #fdfdfd; /* A slightly off-white for depth */
+    }
+
+    .card-body h6 {
+        color: var(--text-dark);
+        font-weight: 600;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 0.5rem;
+    }
+
+    .list-item-card {
+        background-color: var(--card-bg);
+        border: 1px solid #e9ecef;
+    }
+</style>
+{% endblock %}
+
+
+
+{% block content %}
+<div class="container py-4 py-md-5">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <h1 class="h3 mb-3 mb-md-0">Event Management</h1>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'event_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Create Event</a>
+            <a href="{% url 'user_management_dashboard' %}" class="btn btn-secondary"><i class="bi bi-people-fill"></i> Manage Alumni Records</a>
+        </div>
+    </div>
+
+    {% if event_data %}
+        <div id="eventList">
+            {% for item in event_data %}
+            <div class="card event-card shadow-sm mb-3 {% if not item.event.is_active %}inactive{% endif %}">
+                <div class="card-header p-0">
+                    <h2 class="h6 mb-0">
+                        <a href="#collapse-{{ item.event.pk }}" 
+                           class="card-header-button {% if not forloop.first %}collapsed{% endif %}"
+                           data-bs-toggle="collapse" 
+                           aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" 
+                           aria-controls="collapse-{{ item.event.pk }}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold fs-6">{{ item.event.name }}</span>
+                                    {% if not item.event.is_active %}
+                                        <span class="badge bg-secondary ms-2">Hidden</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted d-none d-sm-block">{{ item.event.date|date:"d M Y, P" }}</small>
+                            </div>
+                        </a>
+                    </h2>
+                </div>
+
+                <div id="collapse-{{ item.event.pk }}" class="collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#eventList">
+                    <div class="card-body">
+                        <!-- Event actions -->
+                        <div class="pb-3 mb-3">
+                            <div class="btn-group flex-wrap" role="group">
+                                <a href="{% url 'event_update' item.event.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                {% if item.event.is_active %}
+                                    <a href="{% url 'event_hide' item.event.pk %}" class="btn btn-sm btn-outline-secondary">Hide</a>
+                                {% else %}
+                                    <a href="{% url 'event_reactivate' item.event.pk %}" class="btn btn-sm btn-outline-success">Reactivate</a>
+                                {% endif %}
+                                <a href="{% url 'agenda_create' item.event.pk %}" class="btn btn-sm btn-outline-secondary">Add Agenda</a>
+                                <a href="{% url 'create_form' %}" class="btn btn-sm btn-outline-secondary">Add Form</a>
+                                <a href="{% url 'event_submissions' item.event.pk %}" class="btn btn-sm btn-outline-info">View Submissions</a>
+                                <a href="{% url 'event_payments' item.event.pk %}" class="btn btn-sm btn-outline-info">View Payments</a>
+                                <a href="{% url 'student_registeration_list' item.event.pk %}" class="btn btn-sm btn-outline-info">View Event Registration</a>
+                            </div>
+                        </div>
+
+                        <!-- Agendas -->
+                        <h6 class="mb-3">Agenda</h6>
+                        {% if item.event.agenda_items.all %}
+                            <div class="d-grid gap-2">
+                                {% for agenda in item.event.agenda_items.all %}
+                                    <div class="p-3 rounded list-item-card">
+                                        <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center">
+                                            <div>
+                                                <div class="fw-bold">{{ agenda.title }}</div>
+                                                <small class="text-muted">{{ agenda.start_time|date:"H:i" }} - {{ agenda.end_time|date:"H:i" }}{% if agenda.speaker %} | Speaker: {{ agenda.speaker }}{% endif %}</small>
+                                            </div>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'agenda_update' agenda.pk %}" class="btn btn-outline-secondary">Edit</a>
+                                                <a href="{% url 'agenda_delete' agenda.pk %}" class="btn btn-outline-danger">Delete</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted fst-italic ps-1">No agenda items for this event yet.</p>
+                        {% endif %}
+
+                        <!-- Forms -->
+                        <h6 class="mt-4 mb-3">Associated Forms</h6>
+                        {% if item.forms_data %}
+                            <ul class="list-group">
+                                {% for f in item.forms_data %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center {% if not f.form.is_active %}opacity-75{% endif %}">
+                                        <div>
+                                            <strong>{{ f.form.name }}</strong>
+                                            {% if not f.form.is_active %}
+                                                <span class="badge bg-secondary ms-2">Hidden</span>
+                                            {% endif %}
+
+                                            {% if f.form.payment_amount > 0 %}
+                                                {% if f.paid %}
+                                                    <span class="badge bg-success ms-2">Completed & Paid</span>
+                                                {% elif f.submitted %}
+                                                    <span class="badge bg-warning ms-2">Pending Payment</span>
+                                                {% else %}
+                                                    <span class="badge bg-primary ms-2">₹{{ f.form.payment_amount }}</span>
+                                                {% endif %}
+                                            {% else %}
+                                                {% if f.submitted %}
+                                                    <span class="badge bg-success ms-2">Completed</span>
+                                                {% else %}
+                                                    <span class="badge bg-info ms-2">Free</span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            <small class="text-muted d-block">{{ f.form.description|truncatewords:15 }}</small>
+                                        </div>
+
+                                        <div class="d-flex gap-2">
+                                            {% if f.form.payment_amount > 0 %}
+                                                {% if f.paid %}
+                                                    <a href="{% url 'fill_form' f.form.id %}" class="btn btn-sm btn-success">View Submission</a>
+                                                {% elif f.submitted %}
+                                                    <a href="{% url 'fill_form' f.form.id %}" class="btn btn-sm btn-warning">Complete Payment</a>
+                                                {% else %}
+                                                    <a href="{% url 'fill_form' f.form.id %}" class="btn btn-sm btn-primary">Pay & Submit</a>
+                                                {% endif %}
+                                            {% else %}
+                                                {% if f.submitted %}
+                                                    <a href="{% url 'fill_form' f.form.id %}" class="btn btn-sm btn-success">View Submission</a>
+                                                {% else %}
+                                                    <a href="{% url 'fill_form' f.form.id %}" class="btn btn-sm btn-primary">Submit Form</a>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted fst-italic">No forms are associated with this event.</p>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body p-5">
+                <h5 class="card-title">No Events Found</h5>
+                <p class="text-muted fst-italic mb-4">Get started by creating your first event!</p>
+                <a href="{% url 'event_create' %}" class="btn btn-primary btn-lg">+ Create New Event</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

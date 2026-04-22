@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Share Your Story{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .form-section {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            width: 100%; /* Ensure full width */
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #1C3263;
+            box-shadow: 0 0 0 0.2rem rgba(28, 50, 99, 0.25);
+        }
+
+        /* Specific style for file input for better consistency */
+        input[type="file"] {
+            margin-top: 5px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">🗣️ Share Your Story</h2>
+        <p class="text-muted mb-4">
+            Your testimonial will be reviewed before being published on our site.
+        </p>
+    </div>
+
+    <form id="testimonial-form" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-section">
+            <h5 class="fw-bold text-primary mb-4">
+                <i class="bi bi-person-badge me-2"></i>Your Details
+            </h5>
+            
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="form-text text-muted mt-1">{{ field.help_text }}</small>
+                    {% endif %}
+                    <div class="text-danger small mt-1">{{ field.errors }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <hr class="my-5">
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="{% url 'event_overview' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle-fill me-2"></i>Submit Testimonial
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const testimonialForm = document.getElementById('testimonial-form');
+        if (testimonialForm) {
+            testimonialForm.addEventListener("submit", function() {
+                const submitBtn = document.getElementById("submit-btn");
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...`;
+            });
+        }
+    });
+</script>
+{% endblock %}

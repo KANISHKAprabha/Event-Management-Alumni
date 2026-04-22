@@ -1,0 +1,128 @@
+
+{% block content %}
+<!-- Transparent overlay with payment processing -->
+<div id="payment-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background-color: rgba(0,0,0,0.5); z-index: 9999;">
+    <div class="card shadow-lg border-0 rounded-4" style="max-width: 400px; width: 90%;">
+        <div class="card-body p-4 text-center">
+            <!-- Payment icon -->
+            <div class="mb-3">
+                <i class="bi bi-credit-card text-primary" style="font-size: 2.5rem;"></i>
+            </div>
+            
+            <!-- Processing message -->
+            <h5 class="text-dark mb-3">Opening Payment Gateway</h5>
+            <p class="text-muted mb-4">Please complete your payment to proceed with the form submission.</p>
+            
+            <!-- Loading spinner -->
+            <div class="mb-3">
+                <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            
+            <!-- Fallback link -->
+            <small class="text-muted">
+                Payment window not opening? 
+                <a href="{% url 'fill_form' form_def.id %}" class="text-decoration-none">Return to form</a>
+            </small>
+        </div>
+    </div>
+</div>
+
+<form method="POST">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+    var options = {
+        key: "{{razorpay_key}}",
+        amount: "{{amount_paise}}", 
+        currency: "INR",
+        name: "{{payment_name}}",
+        description: "{{description}}",
+        image: "https://campus.kumaraguru.in/static/bootstrap/img/KILogo.jpeg",
+        order_id: "{{order.provider_order_id}}",
+        callback_url: "{{callback_url}}",
+        redirect: true,
+        prefill: {
+            "name": "{{user_name}}",
+            "email": "{{user_email}}",
+            "contact": "{{user_contact}}"
+        },
+        notes: {
+            "form_id": "{{form_def.id}}",
+            "user_id": "{{order.user_name.id}}",
+            "submission_data": "{{description}}"
+        },
+        theme: {
+            "color": "#3399cc"
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    
+    // Handle payment window close/cancel
+    rzp1.on('payment.failed', function (response) {
+        console.log('Payment failed:', response.error);
+        updateOverlay('error', 'Payment Failed', 'Redirecting you back to the form...');
+        setTimeout(function() {
+            window.location.href = "{% url 'fill_form' form_def.id %}";
+        }, 2000);
+    });
+    
+    // Handle modal close (when user closes payment window)
+    rzp1.on('modal.close', function (response) {
+        console.log('Payment modal closed');
+        updateOverlay('warning', 'Payment Cancelled', 'Taking you back to the form...');
+        setTimeout(function() {
+            window.location.href = "{% url 'fill_form' form_def.id %}";
+        }, 2000);
+    });
+    
+    // Function to update overlay content
+    function updateOverlay(type, title, message) {
+        const overlay = document.getElementById('payment-overlay');
+        const cardBody = overlay.querySelector('.card-body');
+        
+        let iconClass, textClass;
+        switch(type) {
+            case 'error':
+                iconClass = 'bi-x-circle text-danger';
+                textClass = 'text-danger';
+                break;
+            case 'warning':
+                iconClass = 'bi-arrow-left-circle text-warning';
+                textClass = 'text-warning';
+                break;
+            default:
+                iconClass = 'bi-exclamation-triangle text-warning';
+                textClass = 'text-warning';
+        }
+        
+        cardBody.innerHTML = `
+            <div class="text-center">
+                <div class="mb-3">
+                    <i class="bi ${iconClass}" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5 class="${textClass} mb-3">${title}</h5>
+                <p class="text-muted">${message}</p>
+            </div>
+        `;
+    }
+    
+    // Open payment window after a brief delay to show the loading state
+    setTimeout(function() {
+        rzp1.open();
+    }, 800);
+    
+    // Fallback timeout - if payment window doesn't open within 8 seconds
+    setTimeout(function() {
+        if (document.visibilityState === 'visible') {
+            console.log('Payment timeout - redirecting back to form');
+            updateOverlay('warning', 'Payment Window Not Available', 'Redirecting you back to the form...');
+            setTimeout(function() {
+                window.location.href = "{% url 'fill_form' form_def.id %}";
+            }, 2000);
+        }
+    }, 8000);
+    </script>
+    <input type="hidden" custom="Hidden Element" name="hidden">
+</form>
+{% endblock %}

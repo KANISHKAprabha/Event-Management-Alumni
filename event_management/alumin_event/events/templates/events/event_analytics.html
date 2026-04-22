@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.name }} - Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'events_dashboard' %}">Events</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'event_manage' event.id %}">{{ event.name }}</a></li>
+                            <li class="breadcrumb-item active">Analytics</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h3 mb-0 text-dark fw-bold">
+                        <i class="bi bi-graph-up me-2"></i>{{ event.name }} - Analytics
+                    </h1>
+                    <p class="text-muted mb-0">Detailed event performance metrics</p>
+                </div>
+                <div>
+                    <div class="btn-group">
+                        <a href="{% url 'export_event_data' event.id 'csv' %}" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export CSV
+                        </a>
+                        <a href="{% url 'export_event_data' event.id 'excel' %}" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+                        </a>
+                        <a href="{% url 'export_event_data' event.id 'pdf' %}" class="btn btn-outline-danger">
+                            <i class="bi bi-file-earmark-pdf me-2"></i>Export PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-2">
+                        <i class="bi bi-file-earmark-text" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">{{ form_analytics|length }}</h3>
+                    <p class="text-muted mb-0">Total Forms</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-success mb-2">
+                        <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">
+                        {% for analytics in form_analytics %}
+                            {{ analytics.total_submissions|add:0 }}
+                        {% empty %}
+                            0
+                        {% endfor %}
+                    </h3>
+                    <p class="text-muted mb-0">Total Submissions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-warning mb-2">
+                        <i class="bi bi-currency-rupee" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">
+                        ₹{% for analytics in form_analytics %}{{ analytics.revenue|add:0 }}{% empty %}0{% endfor %}
+                    </h3>
+                    <p class="text-muted mb-0">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-info mb-2">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">{{ registration_analytics.total }}</h3>
+                    <p class="text-muted mb-0">Registrations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Analytics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>Form Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if form_analytics %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Form Name</th>
+                                    <th>Type</th>
+                                    <th>Total Submissions</th>
+                                    <th>Paid Submissions</th>
+                                    <th>Free Submissions</th>
+                                    <th>Revenue</th>
+                                    <th>Completion Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for analytics in form_analytics %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ analytics.form.name }}</strong>
+                                        {% if analytics.form.requires_payment %}
+                                            <span class="badge bg-warning ms-2">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-success ms-2">Free</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ analytics.form.get_form_type_display }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ analytics.total_submissions }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ analytics.paid_submissions }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ analytics.free_submissions }}</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₹{{ analytics.revenue|floatformat:2 }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar" role="progressbar" style="width: {{ analytics.completion_rate }}%">
+                                                {{ analytics.completion_rate|floatformat:1 }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                        <p class="mb-0">No forms created for this event</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Analytics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people me-2"></i>Registration Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if registration_analytics.by_date %}
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6>Registrations by Date</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Registrations</th>
+                                            <th>Progress</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for date, count in registration_analytics.by_date.items %}
+                                        <tr>
+                                            <td>{{ date }}</td>
+                                            <td>{{ count }}</td>
+                                            <td>
+                                                <div class="progress" style="height: 15px;">
+                                                    <div class="progress-bar bg-info" role="progressbar" 
+                                                         style="width: {% widthratio count registration_analytics.total 100 %}%">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Quick Stats</h6>
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-12 mb-3">
+                                            <h4 class="text-primary">{{ registration_analytics.total }}</h4>
+                                            <small>Total Registrations</small>
+                                        </div>
+                                        <div class="col-12">
+                                            <h4 class="text-success">
+                                                {% if registration_analytics.by_date %}
+                                                    {{ registration_analytics.by_date|length }}
+                                                {% else %}
+                                                    0
+                                                {% endif %}
+                                            </h4>
+                                            <small>Active Days</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-calendar" style="font-size: 3rem;"></i>
+                        <p class="mb-0">No registrations yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Breakdown -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="bi bi-currency-rupee me-2"></i>Revenue Breakdown
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if form_analytics %}
+                    <div class="row">
+                        {% for analytics in form_analytics %}
+                        {% if analytics.form.requires_payment %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ analytics.form.name }}</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="text-success mb-0">₹{{ analytics.revenue|floatformat:2 }}</h4>
+                                            <small class="text-muted">{{ analytics.paid_submissions }} payments</small>
+                                        </div>
+                                        <div class="text-end">
+                                            {% if analytics.paid_submissions > 0 %}
+                                                <small>Avg: ₹{{ analytics.revenue|floatformat:2|div:analytics.paid_submissions|floatformat:2 }}</small>
+                                            {% else %}
+                                                <small>No payments</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-currency-rupee" style="font-size: 3rem;"></i>
+                        <p class="mb-0">No paid forms to show revenue data</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.progress {
+    background-color: #e9ecef;
+}
+</style>
+{% endblock %}
+

@@ -1,0 +1,1274 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Management Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --page-bg: #f8f9fa;
+        --card-bg: #ffffff;
+        --border-color: #dee2e6;
+        --text-dark: #212529;
+        --primary-color: #0d6efd;
+        --success-color: #198754;
+        --warning-color: #ffc107;
+        --danger-color: #dc3545;
+    }
+
+    body {
+        background-color: var(--page-bg);
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #6610f2 100%);
+        color: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stats-card {
+        background: var(--card-bg);
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .stats-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    /* --- MODIFIED --- */
+    /* Centralized styling for the action buttons container */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem; /* Equivalent to Bootstrap's gap-2 for good spacing */
+        flex-wrap: wrap;
+        align-items: center; /* Vertically align buttons */
+    }
+
+    .table-container {
+        background: var(--card-bg);
+        border-radius: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        overflow: hidden;
+    }
+
+    .table thead {
+        background-color: var(--text-dark);
+        color: white;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+
+    .import-section {
+        background: var(--card-bg);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .search-section {
+        background: var(--card-bg);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .btn-action {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 0.375rem;
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+    }
+
+    .phone-number {
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+    }
+
+    .email-text {
+        font-size: 0.875rem;
+        word-break: break-all;
+    }
+
+    .pagination-container {
+        background: var(--card-bg);
+        border-radius: 0 0 1rem 1rem;
+        padding: 1rem;
+    }
+
+    /* Editable table styles */
+    .editable-field {
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        background: transparent;
+    }
+
+    .editable-field:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        background: white;
+    }
+
+    .editable-field:hover {
+        border-color: #ced4da;
+        background: #f8f9fa;
+    }
+
+    .phone-input {
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+    }
+
+    .table tbody tr.changed {
+        background-color: #fff3cd !important;
+    }
+
+    .save-btn, .cancel-btn {
+        transition: all 0.2s ease;
+    }
+
+    .save-btn:hover {
+        background-color: var(--success-color);
+        border-color: var(--success-color);
+        color: white;
+    }
+
+    .cancel-btn:hover {
+        background-color: var(--secondary-color);
+        border-color: var(--secondary-color);
+        color: white;
+    }
+
+    /* Search highlight */
+    .search-highlight {
+        background-color: #ffeb3b;
+        padding: 0.1rem 0.2rem;
+        border-radius: 0.2rem;
+    }
+
+    /* Table improvements for visibility */
+    .table-container {
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .table-responsive {
+        border-radius: 1rem;
+    }
+
+    .table th {
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.75rem 0.5rem;
+        white-space: nowrap;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .table td {
+        padding: 0.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .table-sm th,
+    .table-sm td {
+        padding: 0.5rem;
+    }
+
+    .editable-field {
+        font-size: 0.875rem;
+        padding: 0.375rem 0.5rem;
+        border: 1px solid transparent;
+        border-radius: 0.375rem;
+        transition: all 0.2s ease;
+        background: transparent;
+        width: 100%;
+    }
+
+    .editable-field:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        background: white;
+        outline: none;
+    }
+
+    .editable-field:hover {
+        border-color: #ced4da;
+        background: #f8f9fa;
+    }
+
+    .form-select-sm {
+        font-size: 0.875rem;
+        padding: 0.375rem 0.5rem;
+    }
+
+    .phone-input {
+        font-family: 'Courier New', monospace;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .action-buttons .btn {
+        font-size: 0.75rem;
+        min-width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Sticky header */
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    /* Scrollbar styling */
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-people-fill me-2"></i>
+                    User Management Dashboard
+                </h1>
+                <p class="mb-0 opacity-75">Comprehensive user management with bulk import, editing, and tracking</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="btn-group me-2" role="group">
+                    <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-download me-1"></i> Download
+                    </button>
+                    
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="?download=csv{% if search_query %}&q={{ search_query }}{% endif %}">
+                                <i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>Download as CSV
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="?download=excel{% if search_query %}&q={{ search_query }}{% endif %}">
+                                <i class="bi bi-file-earmark-excel text-success me-2"></i>Download as Excel
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <br>
+                <br>
+                <div class="d-flex flex-column gap-2">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+    <a href="{% url 'student_add' %}" class="btn btn-warning">
+        <i class="bi bi-plus-lg"></i> Add New User
+    </a>
+</div>
+            </div>
+        </div>
+    </div>
+    <!-- Group summaries: Alumni and Others -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-secondary me-3">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">{{ alumni_count }}</h3>
+                        <p class="text-muted mb-0">Alumni</p>
+                        <small class="text-muted">Registrations: {{ groups_summary.Alumni.total_registrations }} • Submissions: {{ groups_summary.Alumni.total_submissions }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-dark me-3">
+                        <i class="bi bi-person-square"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">{{ others_count }}</h3>
+                        <p class="text-muted mb-0">Others (Pending Verification)</p>
+                        <small class="text-muted">Registrations: {{ groups_summary.Others.total_registrations }} • Submissions: {{ groups_summary.Others.total_submissions }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- Group recent activity details -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card p-3">
+                <h5 class="mb-3">Alumni — Recent activity</h5>
+                <div class="list-group">
+                    {% for u in groups_summary.Alumni.users %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ u.user.get_full_name|default:u.user.username }}</strong>
+                                {% if u.student %}
+                                    <div class="small text-muted">{{ u.student.student_name }}</div>
+                                {% endif %}
+                                <div class="small text-muted">{{ u.user.email }}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small">Regs: {{ u.registration_count }}</div>
+                                <div class="small">Subs: {{ u.submission_count }}</div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="list-group-item text-muted">No alumni users found.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card p-3">
+                <h5 class="mb-3">Others — Recent activity (Pending Verification)</h5>
+               <div class="list-group">
+      {% for u in groups_summary.Others.users %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            
+            <div>
+                <strong>{{ u.user.get_full_name|default:u.user.username }}</strong>
+                {% if u.student %}
+                    <div class="small text-muted">{{ u.student.student_name }}</div>
+                {% endif %}
+                <div class="small text-muted">{{ u.user.email }}</div>
+            </div>
+
+            <div class="text-end">
+                <form action="{% url 'change_user_group' u.user.id %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-success" title="Approve and move to Alumni group">
+                        <i class="bi bi-check-circle-fill me-1"></i> Approve
+                    </button>
+                </form>
+            </div>
+
+        </div>
+      {% empty %}
+        <div class="list-group-item text-muted">No 'Others' users found.</div>
+      {% endfor %}
+     </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-primary me-3">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">{{ total_students }}</h3>
+                        <p class="text-muted mb-0">Total Users</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-success me-3">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">{{ students|length }}</h3>
+                        <p class="text-muted mb-0">Displayed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-warning me-3">
+                        <i class="bi bi-upload"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">Bulk</h3>
+                        <p class="text-muted mb-0">Import Ready</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stats-icon bg-info me-3">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-0">Search</h3>
+                        <p class="text-muted mb-0">Available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="import-section">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-2">
+                    <i class="bi bi-upload me-2"></i>
+                    Bulk Import Users
+                </h5>
+                <p class="text-muted mb-0">Upload an Excel file to import multiple users at once</p>
+                <small class="text-muted">
+                    <a href="/static/sample_students_import.csv" download class="text-decoration-none">
+                        <i class="bi bi-download me-1"></i>Download Sample CSV
+                    </a>
+                    <span class="mx-2">|</span>
+                    <a href="/static/sample_students_import_simple.csv" download class="text-decoration-none">
+                        <i class="bi bi-download me-1"></i>Download Simple CSV
+                    </a>
+                </small>
+            </div>
+            <div class="col-md-4">
+                <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="file" name="upload_file" class="form-control" accept=".xlsx,.xls" required>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload"></i> Import
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="search-section">
+        <form method="GET" action="{% url 'user_management_dashboard' %}">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" name="q" 
+                               placeholder="Search by name, email, or mobile number..." 
+                               value="{{ search_query }}">
+                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-flex gap-2 justify-content-md-end">
+                        <div class="btn-group" role="group">
+                            <a href="?download=csv{% if search_query %}&q={{ search_query }}{% endif %}" 
+                               class="btn btn-outline-success btn-sm" title="Download as CSV">
+                                 <i class="bi bi-file-earmark-spreadsheet"></i>
+                            </a>
+                            <a href="?download=excel{% if search_query %}&q={{ search_query }}{% endif %}" 
+                               class="btn btn-outline-success btn-sm" title="Download as Excel">
+                                 <i class="bi bi-file-earmark-excel"></i>
+                            </a>
+                        </div>
+                        {% if search_query %}
+                            <a href="{% url 'user_management_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <!-- Hidden form only to generate CSRF cookie/token -->
+<form id="csrf-form" style="display:none;">
+    {% csrf_token %}
+</form>
+
+    <div class="table-container">
+        <div class="table-responsive" style="overflow-x: auto; max-height: 80vh;">
+            <table class="table table-hover align-middle mb-0 table-sm" id="editableTable" style="min-width: 2000px;">
+                <thead class="sticky-top" style="background-color: var(--text-dark); z-index: 10;">
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                       
+                        <th style="width: 100px;">Reg No</th>
+                        <th style="width: 100px;">Roll No</th>
+                        <th style="width: 100px;">First Name</th>
+                        <th style="width: 100px;">Last Name</th>
+                        <th style="width: 120px;">Full Name</th>
+                        <th style="width: 80px;">Gender</th>
+                        <th style="width: 100px;">DOB</th>
+                        <th style="width: 100px;">State</th>
+                        
+                        <th style="width: 120px;">Mobile</th>
+                        <th style="width: 120px;">Phone 1</th>
+                        <th style="width: 120px;">Phone 2</th>
+                        <th style="width: 150px;">Email ID</th>
+                        <th style="width: 150px;">Personal Email</th>
+                        <th style="width: 150px;">Official Email</th>
+                        <th style="width: 120px;">LinkedIn</th>
+                        
+                        <th style="width: 80px;">Batch</th>
+                        <th style="width: 120px;">Department</th>
+                        
+                        <th style="width: 100px;">Status</th>
+                        <th style="width: 120px;">Location</th>
+                        <th style="width: 120px;">Company</th>
+                        <th style="width: 100px;">Designation</th>
+                        <th style="width: 100px;">Position</th>
+                        <th style="width: 100px;">Job Domain</th>
+                        
+                        <th style="width: 120px;">Organization</th>
+                        <th style="width: 100px;">Joining Date</th>
+                        
+                        <th style="width: 100px;">Business Type</th>
+                        <th style="width: 100px;">Company Type</th>
+                        <th style="width: 120px;">Business Org</th>
+                        <th style="width: 100px;">Business Designation</th>
+                        <th style="width: 120px;">Business Location</th>
+                        <th style="width: 120px;">Website</th>
+                        
+                        <th style="width: 120px;">Degree Program</th>
+                        <th style="width: 120px;">Institution</th>
+                        <th style="width: 120px;">Education Location</th>
+                        
+                        <th style="width: 120px;">Father Name</th>
+                        <th style="width: 120px;">Father Mobile</th>
+                        <th style="width: 100px;">Father Occupation</th>
+                        <th style="width: 120px;">Father Organization</th>
+                        <th style="width: 120px;">Mother Name</th>
+                        <th style="width: 120px;">Mother Mobile</th>
+                        <th style="width: 100px;">Mother Occupation</th>
+                        <th style="width: 120px;">Mother Organization</th>
+                        
+                        <th style="width: 150px;">Other Details</th>
+                        
+                        <th style="width: 120px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr data-student-id="{{ student.id }}">
+                        <td>
+                            <span class="badge bg-secondary">{{ student.id }}</span>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{% if student.university_register_number != 'UNKNOWN' %}{{ student.university_register_number }}{% endif %}" 
+                                   data-field="university_register_number" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{% if student.roll_no != 'UNKNOWN' %}{{ student.roll_no }}{% endif %}" 
+                                   data-field="roll_no" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.f_name }}" 
+                                   data-field="f_name" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.lname }}" 
+                                   data-field="lname" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.student_name }}" 
+                                   data-field="student_name" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <select class="form-select form-select-sm editable-field" 
+                                    data-field="gender" 
+                                    data-student-id="{{ student.id }}"
+                                    style="min-width: 70px;">
+                                <option value="Male" {% if student.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if student.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if student.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="date" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.date_of_birth|date:'Y-m-d' }}" 
+                                   data-field="date_of_birth" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 90px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.state }}" 
+                                   data-field="state" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field phone-input" 
+                                   value="{{ student.mobile_number }}" 
+                                   data-field="mobile_number" 
+                                   data-student-id="{{ student.id }}"
+                                   placeholder="0000000000"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field phone-input" 
+                                   value="{{ student.phone_number }}" 
+                                   data-field="phone_number" 
+                                   data-student-id="{{ student.id }}"
+                                   placeholder="0000000000"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field phone-input" 
+                                   value="{{ student.phone_number2 }}" 
+                                   data-field="phone_number2" 
+                                   data-student-id="{{ student.id }}"
+                                   placeholder="1000000000"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="email" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.email_id }}" 
+                                   data-field="email_id" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 130px;">
+                        </td>
+                        <td>
+                            <input type="email" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.personal_email_id }}" 
+                                   data-field="personal_email_id" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 130px;">
+                        </td>
+                        <td>
+                            <input type="email" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.official_email_id }}" 
+                                   data-field="official_email_id" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 130px;">
+                        </td>
+                        <td>
+                            <input type="url" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.linkedin_link }}" 
+                                   data-field="linkedin_link" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.batch }}" 
+                                   data-field="batch" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 70px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.department }}" 
+                                   data-field="department" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        
+                        <td>
+                            <select class="form-select form-select-sm editable-field" 
+                                    data-field="current_status" 
+                                    data-student-id="{{ student.id }}"
+                                    style="min-width: 80px;">
+                                <option value="private" {% if student.current_status == 'private' %}selected{% endif %}>Private</option>
+                                <option value="business" {% if student.current_status == 'business' %}selected{% endif %}>Business</option>
+                                <option value="education" {% if student.current_status == 'education' %}selected{% endif %}>Education</option>
+                                <option value="others" {% if student.current_status == 'others' %}selected{% endif %}>Others</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.current_location }}" 
+                                   data-field="current_location" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.current_company }}" 
+                                   data-field="current_company" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.designation }}" 
+                                   data-field="designation" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.position }}" 
+                                   data-field="position" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.job_domain }}" 
+                                   data-field="job_domain" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.organization }}" 
+                                   data-field="organization" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="date" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.joining_date|date:'Y-m-d' }}" 
+                                   data-field="joining_date" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 90px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.business_type }}" 
+                                   data-field="business_type" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.company_type }}" 
+                                   data-field="company_type" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.business_org_name }}" 
+                                   data-field="business_org_name" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.business_designation }}" 
+                                   data-field="business_designation" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.business_location }}" 
+                                   data-field="business_location" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="url" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.website }}" 
+                                   data-field="website" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.degree_program }}" 
+                                   data-field="degree_program" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.institution }}" 
+                                   data-field="institution" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.education_location }}" 
+                                   data-field="education_location" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.father_name }}" 
+                                   data-field="father_name" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field phone-input" 
+                                   value="{{ student.father_mobile_number }}" 
+                                   data-field="father_mobile_number" 
+                                   data-student-id="{{ student.id }}"
+                                   placeholder="0000000000"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.father_occupation }}" 
+                                   data-field="father_occupation" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.father_organization }}" 
+                                   data-field="father_organization" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.mother_name }}" 
+                                   data-field="mother_name" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field phone-input" 
+                                   value="{{ student.mother_mobile_number }}" 
+                                   data-field="mother_mobile_number" 
+                                   data-student-id="{{ student.id }}"
+                                   placeholder="0000000000"
+                                   style="min-width: 100px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.mother_occupation }}" 
+                                   data-field="mother_occupation" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 80px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm editable-field" 
+                                   value="{{ student.mother_organization }}" 
+                                   data-field="mother_organization" 
+                                   data-student-id="{{ student.id }}"
+                                   style="min-width: 100px;">
+                        </td>
+                        
+                        <td>
+                            <textarea class="form-control form-control-sm editable-field" 
+                                      data-field="other_status_details" 
+                                      data-student-id="{{ student.id }}"
+                                      style="min-width: 130px; height: 60px; resize: vertical;">{{ student.other_status_details }}</textarea>
+                        </td>
+                        
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-outline-success btn-sm save-btn" 
+                                        data-student-id="{{ student.id }}" 
+                                        title="Save Changes"
+                                        style="display: none;">
+                                    <i class="bi bi-check"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm cancel-btn" 
+                                        data-student-id="{{ student.id }}" 
+                                        title="Cancel Changes"
+                                        style="display: none;">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                                <a href="{% url 'student_delete' student.pk %}" 
+                                   class="btn btn-outline-danger btn-sm" 
+                                   title="Delete User"
+                                   onclick="return confirm('Are you sure you want to delete this user?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="45" class="text-center p-5">
+                            {% if search_query %}
+                                <div class="text-muted">
+                                    <i class="bi bi-search display-4"></i>
+                                    <h5 class="mt-3">No Users Found</h5>
+                                    <p>No users match the search term "{{ search_query }}"</p>
+                                    <a href="{% url 'user_management_dashboard' %}" class="btn btn-outline-primary">
+                                        <i class="bi bi-arrow-left"></i> View All Users
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="text-muted">
+                                    <i class="bi bi-people display-4"></i>
+                                    <h5 class="mt-3">No Users Found</h5>
+                                    <p>Get started by adding a new user or importing from Excel</p>
+                                    <div class="mt-3">
+                                        <a href="{% url 'student_add' %}" class="btn btn-primary me-2">
+                                            <i class="bi bi-plus-lg"></i> Add User
+                                        </a>
+                                        <button type="button" class="btn btn-outline-primary" onclick="document.querySelector('input[name=upload_file]').click()">
+                                            <i class="bi bi-upload"></i> Import Users
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if students.has_other_pages %}
+        <div class="pagination-container">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if students.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ search_query }}&page={{ students.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                        </li>
+                    {% endif %}
+
+                    {% for page_num in students.paginator.page_range %}
+                        {% if students.number == page_num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% elif page_num > students.number|add:'-3' and page_num < students.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ search_query }}&page={{ page_num }}">{{ page_num }}</a>
+                            </li>
+                        {% elif page_num == 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ search_query }}&page=1">1</a>
+                            </li>
+                            {% if students.number > 4 %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% elif page_num == students.paginator.num_pages %}
+                            {% if students.number < students.paginator.num_pages|add:'-3' %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ search_query }}&page={{ page_num }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if students.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ search_query }}&page={{ students.next_page_number }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Global variables for tracking changes
+let originalValues = {};
+let changedRows = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-hide import message after 5 seconds
+    const importMessage = document.querySelector('.alert-info');
+    if (importMessage) {
+        setTimeout(function() {
+            importMessage.style.transition = 'opacity 0.5s';
+            importMessage.style.opacity = '0';
+            setTimeout(function() {
+                importMessage.remove();
+            }, 500);
+        }, 5000);
+    }
+
+    // File input click handler
+    document.querySelector('input[name=upload_file]').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            console.log('Selected file:', fileName);
+        }
+    });
+
+    // Initialize editable fields
+    initializeEditableFields();
+    
+    // Setup search functionality
+    setupSearch();
+});
+
+function initializeEditableFields() {
+    // Store original values
+    document.querySelectorAll('.editable-field').forEach(field => {
+        const studentId = field.dataset.studentId;
+        const fieldName = field.dataset.field;
+        
+        if (!originalValues[studentId]) {
+            originalValues[studentId] = {};
+        }
+        originalValues[studentId][fieldName] = field.value;
+        
+        // Add change event listener
+        field.addEventListener('input', function() {
+            handleFieldChange(studentId);
+        });
+        
+        field.addEventListener('change', function() {
+            handleFieldChange(studentId);
+        });
+        
+        // Special handling for textarea
+        if (field.tagName === 'TEXTAREA') {
+            field.addEventListener('blur', function() {
+                handleFieldChange(studentId);
+            });
+        }
+    });
+}
+
+function handleFieldChange(studentId) {
+    const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
+    const saveBtn = row.querySelector('.save-btn');
+    const cancelBtn = row.querySelector('.cancel-btn');
+    
+    // Check if any field in this row has changed
+    let hasChanges = false;
+    const fields = row.querySelectorAll('.editable-field');
+    
+    fields.forEach(field => {
+        const fieldName = field.dataset.field;
+        const originalValue = originalValues[studentId][fieldName];
+        if (field.value !== originalValue) {
+            hasChanges = true;
+        }
+    });
+    
+    if (hasChanges) {
+        changedRows.add(studentId);
+        saveBtn.style.display = 'inline-block';
+        cancelBtn.style.display = 'inline-block';
+        row.style.backgroundColor = '#fff3cd'; // Light yellow background for changed rows
+    } else {
+        changedRows.delete(studentId);
+        saveBtn.style.display = 'none';
+        cancelBtn.style.display = 'none';
+        row.style.backgroundColor = '';
+    }
+}
+
+// Save changes for a specific student
+
+//
+// ❗️ REMOVE the entire 'getCookie' function.
+//
+
+// ✅ REPLACE your old saveStudent function with this updated version.
+function saveStudent(studentId) {
+    const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
+    const fields = row.querySelectorAll(".editable-field");
+    const saveBtn = row.querySelector(".save-btn");
+    const cancelBtn = row.querySelector(".cancel-btn");
+
+    // Build formData
+    const formData = new FormData();
+    formData.append("student_id", studentId);
+
+    fields.forEach(field => {
+        const fieldName = field.dataset.field;
+        const value = field.value;
+        formData.append(fieldName, value);
+    });
+
+    // ✨ NEW: Get the CSRF token directly from the form in your template
+    const csrfToken = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+
+    // Show loading state
+    saveBtn.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+    saveBtn.disabled = true;
+
+    // Send request
+    fetch("{% url 'user_management_dashboard' %}", {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            // ✨ UPDATE: Use the token we just retrieved from the form
+            "X-CSRFToken": csrfToken 
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => { 
+                throw new Error("HTTP " + response.status + ": " + text); 
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Update original values
+            fields.forEach(field => {
+                const fieldName = field.dataset.field;
+                if (!window.originalValues) window.originalValues = {};
+                if (!window.originalValues[studentId]) window.originalValues[studentId] = {};
+                window.originalValues[studentId][fieldName] = field.value;
+            });
+
+            // Reset UI
+            saveBtn.style.display = "none";
+            cancelBtn.style.display = "none";
+            row.style.backgroundColor = "";
+            if (window.changedRows) window.changedRows.delete(studentId);
+
+            showMessage("✅ Changes saved successfully!", "success");
+        } else {
+            showMessage("❌ Error saving changes: " + (data.error || "Unknown error"), "danger");
+        }
+    })
+    .catch(error => {
+        console.error("Error saving student:", error);
+        showMessage("❌ Error saving changes: " + (error.message || "Unknown error"), "danger");
+    })
+    .finally(() => {
+        saveBtn.innerHTML = '<i class="bi bi-check"></i>';
+        saveBtn.disabled = false;
+    });
+}
+
+// 🔑 Helper: get CSRF cookie (needed in Django fetch POST)
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+
+// Show message function
+function showMessage(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert at the top of the container
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+// Add event listeners for save and cancel buttons
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.save-btn')) {
+        const studentId = e.target.closest('.save-btn').dataset.studentId;
+        saveStudent(studentId);
+    }
+    
+    if (e.target.closest('.cancel-btn')) {
+        const studentId = e.target.closest('.cancel-btn').dataset.studentId;
+        cancelStudentChanges(studentId);
+    }
+});
+
+// Phone number formatting
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('phone-input')) {
+        let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+        if (value.length > 10) {
+            value = value.substring(0, 10);
+        }
+        e.target.value = value;
+    }
+});
+</script>
+{% endblock %}

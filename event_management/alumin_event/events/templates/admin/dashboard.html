@@ -1,0 +1,388 @@
+{% extends 'base.html' %} {% load static %} {% block title %} Admin Dashboard
+{%endblock %} {% block extra_head %}
+<style>
+  .dashboard-card {
+    background: linear-gradient(135deg, #1c3263 0%, #15254a 100%);
+    color: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+  }
+
+  .dashboard-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+
+  .quick-action-btn {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    display: inline-block;
+    margin: 0.25rem;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  .quick-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    color: white;
+    text-decoration: none;
+  }
+
+  .recent-item {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #1c3263;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-title {
+    color: #1c3263;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .admin-nav {
+    background: #f8fafc;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .admin-nav a {
+    color: #1c3263;
+    text-decoration: none;
+    font-weight: 600;
+    margin-right: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .admin-nav a:hover {
+    background: #1c3263;
+    color: white;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Admin Navigation -->
+    <div class="admin-nav">
+        <h2 class="mb-3">
+            <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+        </h2>
+        <div class="d-flex flex-wrap">
+            <a href="{% url 'admin_dashboard' %}">
+                <i class="bi bi-house me-1"></i>Dashboard
+            </a>
+            
+            <a href="{% url 'event_create' %}">
+                <i class="bi bi-plus-circle me-1"></i>Create Event
+            </a>
+            <a href="{% url 'create_form' %}">
+                <i class="bi bi-file-earmark-text me-1"></i>Create Form
+            </a>
+            <a href="{% url 'user_management_dashboard' %}">
+                <i class="bi bi-people me-1"></i>Students
+            </a>
+            <a href="{% url 'manage_testimonials' %}">
+                <i class="bi bi-people me-1"></i>Manage Testimonials
+            </a>
+            <a href="/admin/" target="_blank">
+                <i class="bi bi-gear me-1"></i>Django Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <div class="stat-number">{{ total_events }}</div>
+                <div class="stat-label">Total Events</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <div class="stat-number">{{ active_events }}</div>
+                <div class="stat-label">Active Events</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <div class="stat-number">{{ total_registrations }}</div>
+                <div class="stat-label">Total Registrations</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <div class="stat-number">{{ total_forms }}</div>
+                <div class="stat-label">Dynamic Forms</div>
+            </div>
+        </div>
+    </div>
+
+  <!-- Quick Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="section-title mb-0">
+            <i class="bi bi-lightning me-2"></i>Quick Actions
+          </h5>
+        </div>
+        <div class="card-body">
+          <a href="{% url 'event_create' %}" class="quick-action-btn">
+            <i class="bi bi-plus-circle me-1"></i>Create New Event
+          </a>
+          <a href="{% url 'events_dashboard' %}" class="quick-action-btn">
+            <i class="bi bi-plus-circle me-1"></i>Event Stats
+          </a>
+          <a href="{% url 'create_form' %}" class="quick-action-btn">
+            <i class="bi bi-file-earmark-text me-1"></i>Create Dynamic Form
+          </a>
+          <a href="{% url 'user_management_dashboard' %}" class="quick-action-btn">
+            <i class="bi bi-people me-1"></i>Manage Students
+          </a>
+          <a href="{% url 'upload_students' %}" class="quick-action-btn">
+            <i class="bi bi-upload me-1"></i>Upload Students
+          </a>
+          <a href="/admin/" target="_blank" class="quick-action-btn">
+            <i class="bi bi-gear me-1"></i>Django Admin
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kumaraguru Institution Breakdown -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="section-title mb-0">
+            <i class="bi bi-building me-2"></i>Kumaraguru Institution Breakdown
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if kumaraguru_stats %}
+          <div class="row">
+            {% for item in kumaraguru_stats %}
+            <div class="col-sm-6 col-md-3 mb-3">
+              <div class="p-3 rounded recent-item text-center">
+                <div class="fw-bold">{{ item.label }}</div>
+                <div class="h4 mt-2">{{ item.count }}</div>
+              </div>
+            </div>
+            {% endfor %}
+
+            <div class="col-sm-6 col-md-3 mb-3">
+              <div class="p-3 rounded recent-item text-center">
+                <div class="fw-bold">Unknown</div>
+                <div class="h4 mt-2">
+                  {{ unknown_kumaraguru_count|default:0 }}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted">No Kumaraguru institution data available.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="row">
+        <!-- Recent Events -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-calendar-event me-2"></i>Recent Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for event in recent_events %}
+                    <div class="recent-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ event.name }}</h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar me-1"></i>{{ event.date|date:"M d, Y" }}
+                                    <span class="badge bg-{% if event.is_active %}success{% else %}secondary{% endif %} ms-2">
+                                        {% if event.is_active %}Active{% else %}Inactive{% endif %}
+                                    </span>
+                                </small>
+                            </div>
+                            <div>
+                                <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No events found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Events -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Most Popular Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for event in popular_events %}
+                    <div class="recent-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ event.name }}</h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-people me-1"></i>{{ event.reg_count }} registrations
+                                </small>
+                            </div>
+                            <div>
+                                <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No events found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Recent Registrations -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-person-plus me-2"></i>Recent Registrations
+                    </h5>
+                </div>
+                <div class="card-body">
+    {% for registration in recent_registrations %}
+    <div class="recent-item">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                {% if registration.user %}
+                    <h6 class="mb-1">{{ registration.user.get_full_name|default:registration.user.username }}</h6>
+                {% else %}
+                    <h6 class="mb-1 text-muted"><em>Anonymous Registration</em></h6>
+                {% endif %}
+                <small class="text-muted">
+                    <i class="bi bi-calendar me-1"></i>{{ registration.event.name }}
+                    <br>
+                    <i class="bi bi-clock me-1"></i>{{ registration.created_at|date:"M d, Y H:i" }}
+                </small>
+            </div>
+            <div>
+                <a href="{% url 'event_submissions' registration.event.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No registrations found.</p>
+    {% endfor %}
+</div>
+            </div>
+        </div>
+
+        <!-- Recent Form Submissions -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>Recent Form Submissions
+                    </h5>
+                </div>
+                <div>
+    <h6 class="mb-1">{{ submission.form.name }}</h6>
+    <small class="text-muted">
+
+        {% if submission.submitted_by %}
+            <i class="bi bi-person me-1"></i>{{ submission.submitted_by.get_full_name|default:submission.submitted_by.username }}
+        {% else %}
+            <i class="bi bi-person-slash me-1"></i><em>Anonymous Submission</em>
+        {% endif %}
+
+        <br>
+        <i class="bi bi-clock me-1"></i>{{ submission.created_at|date:"M d, Y H:i" }}
+    </small>
+</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Statistics -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-credit-card me-2"></i>Payment Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="stat-number text-success">{{ successful_payments }}</div>
+                                <div class="stat-label">Successful Payments</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="stat-number text-warning">{{ pending_payments }}</div>
+                                <div class="stat-label">Pending Payments</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="stat-number text-danger">{{ failed_payments }}</div>
+                                <div class="stat-label">Failed Payments</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

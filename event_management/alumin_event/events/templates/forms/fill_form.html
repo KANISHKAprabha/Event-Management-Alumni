@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fill Form - {{ form_def.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow p-4 rounded-3" style="max-width: 750px; width: 100%;">
+        
+        <!-- Form Title -->
+        <h2 class="mb-3 text-center fw-bold">{{ form_def.name }}</h2>
+        <p class="text-muted  mb-4">{{ form_def.description|safe }}</p>
+
+        <!-- Dynamic Form -->
+        {% if has_successful_payment %}
+        <!-- User has already paid successfully -->
+        <div class="alert alert-success text-center">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Payment Successful!</strong><br>
+            You have already successfully paid for this form. Your submission is complete.
+        </div>
+        
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">
+                            <i class="bi bi-receipt me-2"></i>Payment Details
+                        </h6>
+                        <p class="mb-1"><strong>Form:</strong> {{ form_def.name }}</p>
+                        <p class="mb-1"><strong>Amount:</strong> ₹{{ form_def.payment_amount }}</p>
+                        <p class="mb-0"><strong>Status:</strong> <span class="badge bg-success">Paid Successfully</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'event_detail' event_id %}" class="btn btn-success w-100 shadow-sm">
+                <i class="bi bi-arrow-left me-2"></i>Back to Event
+            </a>
+        </div>
+        
+        {% elif remaining_submissions > 0 %}
+        <form id="dynamic-form" method="post" enctype="multipart/form-data" class="row g-3">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="col-12">
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                
+                {% if field.help_text %}
+                    <small class="form-text text-muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <!-- Buttons -->
+            <div class="col-12 d-flex gap-2 mt-3">
+                <button type="submit" id="submit-btn" class="btn btn-primary w-100 shadow-sm">
+                    {% if form_def.requires_payment %}
+                        <i class="bi bi-credit-card me-2"></i>Pay & Submit
+                    {% else %}
+                        Submit
+                    {% endif %}
+                </button>
+                
+                <a href="{% url 'event_detail' event_id %}" class="btn btn-outline-secondary w-100 shadow-sm">
+                Cancel
+            </a>
+            </div>
+        </form>
+        {% else %}
+<div class="alert alert-warning text-center">
+    You have already submitted this form.
+</div>
+<a href="{% url 'event_detail' event_id %}" class="btn btn-outline-secondary w-100 shadow-sm">
+                    Cancel
+                </a>
+{% endif %}
+    </div>
+</div>
+
+<!-- Styling for textarea (fixed editor look) -->
+<style>
+    textarea.form-control {
+        min-height: 180px;
+        font-family: monospace;
+        background-color: #f9fafb;
+        resize: none; /* lock resizing */
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.1);
+    }
+</style>
+
+<!-- Smart Payment Handling -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById("dynamic-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById("submit-btn");
+    const originalText = btn.innerHTML;
+    
+    // Check if payment is required
+    {% if form_def.requires_payment %}
+        // Show processing state
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+        
+        // Submit form data to get payment details
+        const formData = new FormData(this);
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Open Razorpay payment
+                const options = {
+                    key: data.razorpay_key,
+                    amount: data.amount_paise,
+                    currency: "INR",
+                    name: data.payment_name,
+                    description: data.description,
+                    image: "https://campus.kumaraguru.in/static/bootstrap/img/KILogo.jpeg",
+                    order_id: data.order_id,
+                    callback_url: data.callback_url,
+                    redirect: true,
+                    prefill: {
+                        "name": data.user_name,
+                        "email": data.user_email,
+                        "contact": data.user_contact
+                    },
+                    notes: {
+                        "form_id": "{{form_def.id}}",
+                        "user_id": "{{request.user.id}}",
+                        "submission_data": data.description
+                    },
+                    theme: {
+                        "color": "#3399cc"
+                    }
+                };
+                
+                const rzp1 = new Razorpay(options);
+                
+                // Handle payment events
+                rzp1.on('payment.failed', function (response) {
+                    console.log('Payment failed:', response.error);
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                    alert('Payment failed. Please try again.');
+                });
+                
+                rzp1.on('modal.close', function (response) {
+                    console.log('Payment modal closed');
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                });
+                
+                // Handle payment success (this will redirect, but just in case)
+                rzp1.on('payment.success', function (response) {
+                    console.log('Payment successful');
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing Payment...';
+                });
+                
+                // Additional safety: Reset button state if payment window doesn't open
+                setTimeout(function() {
+                    if (btn.disabled && btn.innerHTML.includes('Processing...')) {
+                        console.log('Payment window timeout - resetting button');
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                    }
+                }, 5000); // 5 second timeout
+                
+                rzp1.open();
+            } else {
+                // Handle error
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                alert(data.error || 'An error occurred. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            alert('An error occurred. Please try again.');
+        });
+    {% else %}
+        // No payment required - submit normally
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+        this.submit();
+    {% endif %}
+});
+
+// Handle page visibility change - reset button if user returns after closing payment window
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        const btn = document.getElementById("submit-btn");
+        if (btn && btn.disabled && btn.innerHTML.includes('Processing...')) {
+            console.log('Page became visible - checking if payment window was closed');
+            setTimeout(function() {
+                if (btn.disabled && btn.innerHTML.includes('Processing...')) {
+                    console.log('Resetting button state after page visibility change');
+                    btn.disabled = false;
+                    btn.innerHTML = '{% if form_def.requires_payment %}<i class="bi bi-credit-card me-2"></i>Pay & Submit{% else %}Submit{% endif %}';
+                }
+            }, 1000); // 1 second delay to allow for payment success redirect
+        }
+    }
+});
+</script>
+{% endblock %}

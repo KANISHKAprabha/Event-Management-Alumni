@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="container">
+    {% if  form_def.is_active %}
+    <h1>Form is alrea</h1>
+    <h1>Hide Form</h1>
+    <p>Are you sure you want to hide the form "<strong>{{ form_def.name }}</strong>"?</p>
+    <p>This will prevent new submissions but will not delete the form or its existing data.</p>
+    
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-warning">Yes, Hide Form</button>
+      <a href="{% url 'event_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+    {% endif %}
+  </div>
+{% endblock %}

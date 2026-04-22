@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if view.object.pk %}Edit Student{% else %}Add Student{% endif %}{% endblock %}
+
+{% block extra_head %}
+{# Custom CSS for a consistent, light-grey theme #}
+<style>
+    :root {
+        --page-bg: #f8f9fa;
+        --card-bg: #ffffff;
+        --border-color: #dee2e6;
+        --text-dark: #212529;
+    }
+    body { background-color: var(--page-bg); }
+    .h1, .h3 { color: var(--text-dark); font-weight: 600; }
+    .content-card { border: none; border-radius: 0.5rem; }
+    .form-label { font-weight: 500; }
+    .form-section-title { font-weight: 600; color: var(--bs-primary); }
+    /* Class to hide the conditional sections */
+    .status-fields { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5" style="max-width: 960px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-person-lines-fill me-2"></i>
+            {% if view.object.pk %}Edit Alumni Record{% else %}Add New Alumni Record{% endif %}
+        </h1>
+    </div>
+
+    <div class="card content-card shadow-sm">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="card-body p-4 p-md-5">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+                {% endif %}
+
+                <h5 class="form-section-title">Personal Details</h5>
+                <hr class="mt-2 mb-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.university_register_number.id_for_label }}" class="form-label">{{ form.university_register_number.label }}</label>
+                        {{ form.university_register_number }}
+                        {% for error in form.university_register_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.roll_no.id_for_label }}" class="form-label">{{ form.roll_no.label }}</label>
+                        {{ form.roll_no }}
+                        {% for error in form.roll_no.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.f_name.id_for_label }}" class="form-label">{{ form.f_name.label }}</label>
+                        {{ form.f_name }}
+                        {% for error in form.f_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.lname.id_for_label }}" class="form-label">{{ form.lname.label }}</label>
+                        {{ form.lname }}
+                        {% for error in form.lname.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.student_name.id_for_label }}" class="form-label">{{ form.student_name.label }}</label>
+                        {{ form.student_name }}
+                        {% for error in form.student_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.gender.id_for_label }}" class="form-label">{{ form.gender.label }}</label>
+                        {{ form.gender }}
+                        {% for error in form.gender.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">{{ form.date_of_birth.label }}</label>
+                        {{ form.date_of_birth }}
+                        {% for error in form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.mobile_number.id_for_label }}" class="form-label">{{ form.mobile_number.label }}</label>
+                        {{ form.mobile_number }}
+                        {% for error in form.mobile_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.state.id_for_label }}" class="form-label">{{ form.state.label }}</label>
+                        {{ form.state }}
+                        {% for error in form.state.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.email_id.id_for_label }}" class="form-label">{{ form.email_id.label }}</label>
+                        {{ form.email_id }}
+                        {% for error in form.email_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <h5 class="form-section-title mt-4">Parent's Details</h5>
+                <hr class="mt-2 mb-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.father_name.id_for_label }}" class="form-label">{{ form.father_name.label }}</label>
+                        {{ form.father_name }}
+                        {% for error in form.father_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.father_mobile_number.id_for_label }}" class="form-label">{{ form.father_mobile_number.label }}</label>
+                        {{ form.father_mobile_number }}
+                        {% for error in form.father_mobile_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.father_occupation.id_for_label }}" class="form-label">{{ form.father_occupation.label }}</label>
+                        {{ form.father_occupation }}
+                        {% for error in form.father_occupation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.father_organization.id_for_label }}" class="form-label">{{ form.father_organization.label }}</label>
+                        {{ form.father_organization }}
+                        {% for error in form.father_organization.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.mother_name.id_for_label }}" class="form-label">{{ form.mother_name.label }}</label>
+                        {{ form.mother_name }}
+                        {% for error in form.mother_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.mother_mobile_number.id_for_label }}" class="form-label">{{ form.mother_mobile_number.label }}</label>
+                        {{ form.mother_mobile_number }}
+                        {% for error in form.mother_mobile_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.mother_occupation.id_for_label }}" class="form-label">{{ form.mother_occupation.label }}</label>
+                        {{ form.mother_occupation }}
+                        {% for error in form.mother_occupation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.mother_organization.id_for_label }}" class="form-label">{{ form.mother_organization.label }}</label>
+                        {{ form.mother_organization }}
+                        {% for error in form.mother_organization.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <h5 class="form-section-title mt-4">Professional Status</h5>
+                <hr class="mt-2 mb-4">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                         <label for="{{ form.current_status.id_for_label }}" class="form-label">{{ form.current_status.label }}</label>
+                         {{ form.current_status }}
+                         {% for error in form.current_status.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div id="private-fields" class="status-fields"><div class="row">
+                    <div class="col-md-6 mb-3"><label for="{{ form.organization.id_for_label }}" class="form-label">{{ form.organization.label }}</label>{{ form.organization }}{% for error in form.organization.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.joining_date.id_for_label }}" class="form-label">{{ form.joining_date.label }}</label>{{ form.joining_date }}{% for error in form.joining_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                </div></div>
+                <div id="business-fields" class="status-fields"><div class="row">
+                    <div class="col-md-6 mb-3"><label for="{{ form.business_type.id_for_label }}" class="form-label">{{ form.business_type.label }}</label>{{ form.business_type }}{% for error in form.business_type.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.company_type.id_for_label }}" class="form-label">{{ form.company_type.label }}</label>{{ form.company_type }}{% for error in form.company_type.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.business_org_name.id_for_label }}" class="form-label">{{ form.business_org_name.label }}</label>{{ form.business_org_name }}{% for error in form.business_org_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.business_designation.id_for_label }}" class="form-label">{{ form.business_designation.label }}</label>{{ form.business_designation }}{% for error in form.business_designation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.business_location.id_for_label }}" class="form-label">{{ form.business_location.label }}</label>{{ form.business_location }}{% for error in form.business_location.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.website.id_for_label }}" class="form-label">{{ form.website.label }}</label>{{ form.website }}{% for error in form.website.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                </div></div>
+                <div id="education-fields" class="status-fields"><div class="row">
+                    <div class="col-md-6 mb-3"><label for="{{ form.degree_program.id_for_label }}" class="form-label">{{ form.degree_program.label }}</label>{{ form.degree_program }}{% for error in form.degree_program.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.institution.id_for_label }}" class="form-label">{{ form.institution.label }}</label>{{ form.institution }}{% for error in form.institution.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.education_location.id_for_label }}" class="form-label">{{ form.education_location.label }}</label>{{ form.education_location }}{% for error in form.education_location.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                </div></div>
+                <div id="others-fields" class="status-fields"><div class="row">
+                    <div class="col-12 mb-3"><label for="{{ form.other_status_details.id_for_label }}" class="form-label">{{ form.other_status_details.label }}</label>{{ form.other_status_details }}{% for error in form.other_status_details.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                </div></div>
+                <h5 class="form-section-title mt-4">General Academic & Contact Info</h5>
+                <hr class="mt-2 mb-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label for="{{ form.batch.id_for_label }}" class="form-label">{{ form.batch.label }}</label>{{ form.batch }}{% for error in form.batch.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.department.id_for_label }}" class="form-label">{{ form.department.label }}</label>{{ form.department }}{% for error in form.department.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.current_location.id_for_label }}" class="form-label">{{ form.current_location.label }}</label>{{ form.current_location }}{% for error in form.current_location.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.current_company.id_for_label }}" class="form-label">{{ form.current_company.label }}</label>{{ form.current_company }}{% for error in form.current_company.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.designation.id_for_label }}" class="form-label">{{ form.designation.label }}</label>{{ form.designation }}{% for error in form.designation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.position.id_for_label }}" class="form-label">{{ form.position.label }}</label>{{ form.position }}{% for error in form.position.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.job_domain.id_for_label }}" class="form-label">{{ form.job_domain.label }}</label>{{ form.job_domain }}{% for error in form.job_domain.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.phone_number.id_for_label }}" class="form-label">{{ form.phone_number.label }}</label>{{ form.phone_number }}{% for error in form.phone_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.phone_number2.id_for_label }}" class="form-label">{{ form.phone_number2.label }}</label>{{ form.phone_number2 }}{% for error in form.phone_number2.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.personal_email_id.id_for_label }}" class="form-label">{{ form.personal_email_id.label }}</label>{{ form.personal_email_id }}{% for error in form.personal_email_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.official_email_id.id_for_label }}" class="form-label">{{ form.official_email_id.label }}</label>{{ form.official_email_id }}{% for error in form.official_email_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-md-6 mb-3"><label for="{{ form.linkedin_link.id_for_label }}" class="form-label">{{ form.linkedin_link.label }}</label>{{ form.linkedin_link }}{% for error in form.linkedin_link.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light text-end p-3">
+                <a href="{% url 'user_management_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if view.object.pk %}<i class="bi bi-check-circle"></i> Save Changes{% else %}<i class="bi bi-plus-circle"></i> Create Record{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusDropdown = document.getElementById('id_current_status');
+    const privateFields = document.getElementById('private-fields');
+    const businessFields = document.getElementById('business-fields');
+    const educationFields = document.getElementById('education-fields');
+    const othersFields = document.getElementById('others-fields');
+
+    function toggleStatusFields() {
+        const selectedValue = statusDropdown.value;
+        privateFields.style.display = selectedValue === 'private' ? 'block' : 'none';
+        businessFields.style.display = selectedValue === 'business' ? 'block' : 'none';
+        educationFields.style.display = selectedValue === 'education' ? 'block' : 'none';
+        othersFields.style.display = selectedValue === 'others' ? 'block' : 'none';
+    }
+    statusDropdown.addEventListener('change', toggleStatusFields);
+    toggleStatusFields(); // Run on page load
+});
+</script>
+{% endblock %}

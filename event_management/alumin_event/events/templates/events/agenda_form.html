@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+{% if form.instance.pk %}Edit Agenda Item{% else %}Add Agenda Item{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+    {# Loads CSS/JS needed for widgets like date/time pickers #}
+    {{ form.media }}
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .form-section {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1C3263;
+            box-shadow: 0 0 0 0.2rem rgba(28, 50, 99, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1C3263 0%, #15254a 100%);
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(28, 50, 99, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 0.5rem;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">{% if form.instance.pk %}✏️ Edit Agenda Item{% else %}➕ Add New Agenda Item{% endif %}</h2>
+        <p class="text-muted mb-4">
+            For event: <strong>{{ event.name }}</strong>
+        </p>
+        <div class="alert alert-info">
+            <h6 class="fw-bold mb-2">📅 Event Schedule</h6>
+            <p class="mb-1"><strong>Start:</strong> {{ event.date|date:"F d, Y \a\t g:i A" }}</p>
+            <p class="mb-0"><strong>End:</strong> {{ event.event_end_date|date:"F d, Y \a\t g:i A" }}</p>
+            <hr class="my-2">
+            <small class="text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                Your agenda times must be within this event schedule and the end time must be after the start time.
+            </small>
+        </div>
+    </div>
+
+    <form id="agenda-form" method="post" novalidate>
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% if form.event %}{{ form.event.as_hidden }}{% endif %}
+
+        <div class="form-section">
+            <h5 class="fw-bold text-primary mb-4">
+                <i class="bi bi-list-ul me-2"></i>Agenda Item Details
+            </h5>
+            <div class="row g-3">
+                {% for field in form %}
+                    {% if not field.is_hidden %}
+                    <div class="col-12 mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="form-text text-muted mt-1">{{ field.help_text }}</small>
+                        {% endif %}
+                        <div class="text-danger small mt-1">{{ field.errors }}</div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <hr class="my-5">
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="{% url 'event_detail' event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle-fill me-2"></i>{% if form.instance.pk %}Save Changes{% else %}Add Agenda{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const agendaForm = document.getElementById('agenda-form');
+    if (agendaForm) {
+        agendaForm.addEventListener("submit", function() {
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+        });
+    }
+});
+</script>
+{% endblock %}
