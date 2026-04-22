@@ -48,3 +48,4 @@ Thumbs.db
 *.mov
 *.wmv
 
+-e "\n# Environment / secrets\n.env\n.env.*" 
